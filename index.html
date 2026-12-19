@@ -76,8 +76,8 @@
         <p>Évitez les faux sites copiés ! Commandez directement sur les plateformes officielles sécurisées :</p>
         
         <div class="grid-shops">
-            <!-- REMPLACE LES LIENS CI-DESSOUS PAR TES PROPRES LIENS D'AFFILIATION -->
-            <a href="https://amazon.fr" target="_blank" class="shop-card amazon">
+            <!-- REMPLACE LES 4 LIENS CI-DESSOUS PAR TES PROPRES LIENS D'AFFILIATION -->
+            <a href="https://amazon.com" target="_blank" class="shop-card amazon">
                 Amazon
                 <span>Site Officiel Vérifié ↗</span>
             </a>
@@ -145,8 +145,8 @@ async function analyzeLink() {
     }
 
     // 2. Détection de sites copiés / Typosquatting
-    const brandKeywords = ['amazon', 'temu', 'jumia', 'aliexpress', 'paypal', 'nike', 'apple', 'binance', '1xbet', 'betclic', 'sportybet', 'bet9ja'];
-    const officialDomains = ['amazon.com', 'amazon.fr', 'temu.com', 'jumia.com', 'jumia.com.ng', 'jumia.ci', 'jumia.sn', 'jumia.ma', 'aliexpress.com', 'paypal.com', 'nike.com', 'apple.com', 'binance.com', '1xbet.com', 'sportybet.com', 'bet9ja.com'];
+    const brandKeywords = ['amazon', 'temu', 'jumia', 'aliexpress', 'paypal', 'nike', 'apple', 'binance', '1xbet', 'betclic', 'sportybet', 'bet9ja', 'opay', 'palmpay'];
+    const officialDomains = ['amazon.com', 'amazon.fr', 'temu.com', 'jumia.com', 'jumia.com.ng', 'jumia.ci', 'jumia.sn', 'jumia.ma', 'aliexpress.com', 'paypal.com', 'nike.com', 'apple.com', 'binance.com', '1xbet.com', 'sportybet.com', 'bet9ja.com', 'opayweb.com', 'palmpay.com'];
 
     brandKeywords.forEach(brand => {
         if (domain.includes(brand)) {
@@ -168,10 +168,10 @@ async function analyzeLink() {
     }
 
     // 4. Mots-clés pièges
-    const scamWords = ['promo', 'gratuit', 'free', 'bonus', 'casino', 'win', 'gagner', 'cadeau', 'login', 'verify', 'securite', 'support', 'claim', 'reward'];
+    const scamWords = ['promo', 'gratuit', 'free', 'bonus', 'casino', 'win', 'gagner', 'cadeau', 'login', 'verify', 'securite', 'support', 'claim', 'reward', 'giveaway'];
     if (scamWords.some(word => domain.includes(word))) {
         riskScore += 25;
-        reasons.push("⚠️ Mots suspects dans l'adresse du site (souvent utilisés pour le phishing ou faux casinos).");
+        reasons.push("⚠️ Mots suspects dans l'adresse du site (souvent utilisés pour le phishing, faux cadeaux ou faux casinos).");
     }
 
     // 5. Trop de tirets
@@ -182,7 +182,7 @@ async function analyzeLink() {
 
     // 6. Vérification DNS réelle via Google Public DNS
     try {
-        const dnsRes = await fetch(`https://dns.google{domain}&type=A`);
+        const dnsRes = await fetch("https://dns.google" + encodeURIComponent(domain) + "&type=A");
         const dnsData = await dnsRes.json();
         if (dnsData.Status !== 0 || !dnsData.Answer) {
             riskScore += 40;
@@ -194,10 +194,10 @@ async function analyzeLink() {
 
     // 7. Vérification de l'âge réel du domaine via RDAP (Registre mondial gratuit)
     try {
-        const rdapRes = await fetch(`https://rdap.org{domain}`);
+        const rdapRes = await fetch("https://rdap.org" + encodeURIComponent(domain));
         if (rdapRes.ok) {
             const rdapData = await rdapRes.json();
-            const regEvent = rdapData.events?.find(e => e.eventAction === 'registration');
+            const regEvent = rdapData.events && rdapData.events.find(e => e.eventAction === 'registration');
             if (regEvent && regEvent.eventDate) {
                 const createdDate = new Date(regEvent.eventDate);
                 const now = new Date();
@@ -205,6 +205,3 @@ async function analyzeLink() {
 
                 if (ageInDays < 30) {
                     riskScore += 50;
-                    reasons.push(`🚨 SITE TOUT RÉCENT : Créé il y a seulement ${ageInDays} jour(s) ! Très fort risque d'arnaque.`);
-                } else if (ageInDays < 180) {
-                    riskScore += 20;
