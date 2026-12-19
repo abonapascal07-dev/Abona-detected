@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Abona-Detected | Scanner IA Anti-Arnaques</title>
+    <title>Abona-Detected | AI Scam & Fake Store Detector</title>
     <style>
         :root {
             --primary: #2563eb;
@@ -48,7 +48,7 @@
         .affiliate-section p { font-size: 0.85rem; color: var(--muted); margin-bottom: 15px; }
         .grid-shops { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
         .shop-card { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 15px; border-radius: 12px; text-decoration: none; color: white; font-weight: bold; text-align: center; }
-        .shop-card span { font-size: 0.75rem; font-weight: normal; opacity: 0.9; margin-top: 4px; }
+        .shop-card span { font-size: 0.72rem; font-weight: normal; opacity: 0.95; margin-top: 4px; line-height: 1.3; }
         
         .amazon { background: linear-gradient(135deg, #f59e0b, #d97706); }
         .temu { background: linear-gradient(135deg, #f97316, #ea580c); }
@@ -62,13 +62,13 @@
 
 <div class="container">
     <header>
-        <h1>🛡️ Abona-Detected IA</h1>
-        <p>Notre IA visite le site, lit ses conditions et détecte les arnaques en temps réel.</p>
+        <h1>🛡️ Abona-Detected AI</h1>
+        <p>Our AI visits the website, reads its terms, and detects online scams in real time.</p>
     </header>
 
     <div class="scanner-box">
-        <input type="text" id="urlInput" placeholder="Collez le lien suspect ici (ex: https://...)">
-        <button id="scanBtn" class="btn-main" onclick="analyzeLink()">🤖 Analyser le site avec l'IA</button>
+        <input type="text" id="urlInput" placeholder="Paste suspicious link here (e.g. https://...)">
+        <button id="scanBtn" class="btn-main" onclick="analyzeLink()">🤖 Analyze Website with AI</button>
 
         <div id="resultBox" class="result-box">
             <div class="score-header">
@@ -78,51 +78,51 @@
 
             <div class="info-grid">
                 <div class="info-row">
-                    <span class="info-label">📌 NATURE DU SITE :</span>
+                    <span class="info-label">📌 WEBSITE TYPE:</span>
                     <span id="siteType"></span>
                 </div>
                 <div class="info-row">
-                    <span class="info-label">📅 ANCIENNETÉ / DATE :</span>
+                    <span class="info-label">📅 DOMAIN AGE / CREATION DATE:</span>
                     <span id="siteDate"></span>
                 </div>
                 <div class="info-row">
-                    <span class="info-label">📜 CONDITIONS & LIVRAISON :</span>
+                    <span class="info-label">📜 TERMS & DELIVERY POLICY:</span>
                     <span id="siteTerms"></span>
                 </div>
             </div>
 
             <ul id="reasonsList" class="reasons"></ul>
             <div id="adviceBox" class="advice"></div>
-            <button class="btn-share" onclick="shareWhatsApp()">📲 Alerter mes amis sur WhatsApp</button>
+            <button class="btn-share" onclick="shareWhatsApp()">📲 Warn Friends on WhatsApp</button>
         </div>
     </div>
 
     <div class="affiliate-section">
-        <h2>✅ Boutiques Officielles Vérifiées</h2>
-        <p>Évitez les faux sites copiés ! Commandez directement sur les plateformes officielles sécurisées :</p>
+        <h2>✅ Verified Official Stores</h2>
+        <p>Avoid fake cloned websites! Shop safely directly on official trusted platforms:</p>
         
         <div class="grid-shops">
             <a href="https://amazon.com" target="_blank" class="shop-card amazon">
                 Amazon
-                <span>Site Officiel Vérifié ↗</span>
+                <span>Worldwide Delivery ↗</span>
             </a>
             <a href="https://temu.com" target="_blank" class="shop-card temu">
                 Temu
-                <span>Promos Officielles ↗</span>
+                <span>Official Deals ↗</span>
             </a>
-            <a href="https://jumia.com.ng" target="_blank" class="shop-card jumia">
+            <a href="https://jforce.jumia.com.ng/s/xgj9YC0" target="_blank" class="shop-card jumia">
                 Jumia
-                <span>Boutique Certifiée ↗</span>
+                <span>Delivers in Africa Only (Not Europe) ↗</span>
             </a>
             <a href="https://aliexpress.com" target="_blank" class="shop-card aliexpress">
                 AliExpress
-                <span>Acheteurs Protégés ↗</span>
+                <span>Buyer Protection ↗</span>
             </a>
         </div>
     </div>
 
     <footer>
-        © 2026 Abona-Detected IA — Protection Anti-Arnaques
+        © 2026 Abona-Detected AI — Anti-Scam Protection
     </footer>
 </div>
 
@@ -136,13 +136,13 @@ async function analyzeLink() {
     const scanBtn = document.getElementById('scanBtn');
 
     if (!rawUrl) {
-        alert("Veuillez coller un lien à analyser.");
+        alert("Please paste a link to analyze.");
         return;
     }
 
     lastTestedUrl = rawUrl;
     scanBtn.disabled = true;
-    scanBtn.innerText = "🤖 L'IA visite le site et lit les conditions...";
+    scanBtn.innerText = "🤖 AI is visiting site & reading terms...";
     resultBox.style.display = 'none';
 
     try {
@@ -155,57 +155,57 @@ async function analyzeLink() {
         const data = await response.json();
 
         if (!response.ok) {
-            alert(data.error || "Erreur lors de l'analyse.");
+            alert(data.error || "Error analyzing link.");
             scanBtn.disabled = false;
-            scanBtn.innerText = "🤖 Analyser le site avec l'IA";
+            scanBtn.innerText = "🤖 Analyze Website with AI";
             return;
         }
 
         const scoreTitle = document.getElementById('scoreTitle');
         const scoreBadge = document.getElementById('scoreBadge');
 
-        if (data.niveau_risque === 'DANGER') {
+        if (data.risk_level === 'DANGER') {
             resultBox.style.borderLeftColor = 'var(--danger)';
             scoreTitle.style.color = 'var(--danger)';
-            scoreTitle.innerText = "🛑 DANGER : Arnaque détectée";
-        } else if (data.niveau_risque === 'PRUDENCE') {
+            scoreTitle.innerText = "🛑 DANGER: Scam Detected";
+        } else if (data.risk_level === 'CAUTION') {
             resultBox.style.borderLeftColor = 'var(--warning)';
             scoreTitle.style.color = 'var(--warning)';
-            scoreTitle.innerText = "⚠️ PRUDENCE : Site suspect";
+            scoreTitle.innerText = "⚠️ CAUTION: Suspicious Site";
         } else {
             resultBox.style.borderLeftColor = 'var(--success)';
             scoreTitle.style.color = 'var(--success)';
-            scoreTitle.innerText = "✅ Site apparemment fiable";
+            scoreTitle.innerText = "✅ Likely Safe Website";
         }
 
-        scoreBadge.innerText = `Confiance : ${data.score_confiance}/100`;
-        document.getElementById('siteType').innerText = data.type_site;
-        document.getElementById('siteDate').innerText = data.date_creation;
-        document.getElementById('siteTerms').innerText = data.conditions_et_livraison;
-        document.getElementById('adviceBox').innerText = "💡 Conseil : " + data.conseil_final;
+        scoreBadge.innerText = `Trust: ${data.trust_score}/100`;
+        document.getElementById('siteType').innerText = data.site_type;
+        document.getElementById('siteDate').innerText = data.creation_date;
+        document.getElementById('siteTerms').innerText = data.terms_and_delivery;
+        document.getElementById('adviceBox').innerText = "💡 Advice: " + data.final_advice;
 
         const reasonsList = document.getElementById('reasonsList');
         reasonsList.innerHTML = '';
-        (data.analyse_detaillee || []).forEach(point => {
+        (data.detailed_analysis || []).forEach(point => {
             const li = document.createElement('li');
             li.innerText = point;
             reasonsList.appendChild(li);
         });
 
-        lastVerdict = `${scoreTitle.innerText} (${data.type_site})`;
+        lastVerdict = `${scoreTitle.innerText} (${data.site_type})`;
         resultBox.style.display = 'block';
 
     } catch (err) {
-        alert("Erreur de connexion. Vérifiez votre internet et réessayez.");
+        alert("Connection error. Check your internet and try again.");
     } finally {
         scanBtn.disabled = false;
-        scanBtn.innerText = "🤖 Analyser le site avec l'IA";
+        scanBtn.innerText = "🤖 Analyze Website with AI";
     }
 }
 
 function shareWhatsApp() {
     const appUrl = window.location.href;
-    const text = "🛡️ Analyse IA de *" + lastTestedUrl + "* sur Abona-Detected :\n" + lastVerdict + "\n\nVérifie tes liens avant d'acheter ici 👉 " + appUrl;
+    const text = "🛡️ AI Scan of *" + lastTestedUrl + "* on Abona-Detected:\n" + lastVerdict + "\n\nCheck links before buying here 👉 " + appUrl;
     window.open("https://whatsapp.com" + encodeURIComponent(text), '_blank');
 }
 </script>
