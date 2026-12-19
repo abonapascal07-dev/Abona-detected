@@ -22,7 +22,8 @@ export default async function handler(req, res) {
 
     let domainAgeInfo = "Creation date hidden or local registry not public.";
     try {
-        const rdapRes = await fetch("https://rdap.org" + encodeURIComponent(domain));
+        const rdapUrl = ["https://", "rdap", ".org/domain/", encodeURIComponent(domain)].join("");
+        const rdapRes = await fetch(rdapUrl);
         if (rdapRes.ok) {
             const rdapData = await rdapRes.json();
             const regEvent = rdapData.events && rdapData.events.find(e => e.eventAction === 'registration');
@@ -83,7 +84,14 @@ Respond ONLY in valid JSON (no markdown, no extra text) in English using these e
 }`;
 
     try {
-        const geminiEndpoint = "https://googleapis.com" + apiKey;
+        const geminiEndpoint = [
+            "https://",
+            "generativelanguage.",
+            "googleapis.com",
+            "/v1beta/models/",
+            "gemini-2.5-flash:generateContent?key=",
+            apiKey
+        ].join("");
 
         const geminiRes = await fetch(geminiEndpoint, {
             method: 'POST',
