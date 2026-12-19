@@ -22,7 +22,8 @@ export default async function handler(req, res) {
 
     let domainAgeInfo = "Creation date hidden or local registry not public.";
     try {
-        const rdapRes = await fetch("https://rdap.org" + encodeURIComponent(domain));
+        const rdapUrl = "https://" + "rdap.org/domain/" + encodeURIComponent(domain);
+        const rdapRes = await fetch(rdapUrl);
         if (rdapRes.ok) {
             const rdapData = await rdapRes.json();
             const regEvent = rdapData.events && rdapData.events.find(e => e.eventAction === 'registration');
@@ -73,7 +74,7 @@ export default async function handler(req, res) {
 
 Respond ONLY in valid JSON (no markdown, no extra text) in English using these exact keys:
 {
-  "risk_level": "DANGER" or "CAUTION" or "SAFE",
+  "risk_level": "DANGER",
   "trust_score": 15,
   "site_type": "Specify clearly if it is an Online Store, Online Casino / Gambling, Phishing Site, etc.",
   "creation_date": "Summary of domain creation date and age",
@@ -83,22 +84,32 @@ Respond ONLY in valid JSON (no markdown, no extra text) in English using these e
 }`;
 
     try {
-        const geminiEndpoint = "https://googleapis.com" + apiKey;
+        const host = "https://googleapis.com";
+        const path = "/v1beta/models/gemini-2.5-flash:generateContent?key=";
+        const geminiEndpoint = "https://" + host + path + apiKey;
+
         const geminiRes = await fetch(geminiEndpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                contents: [{ parts: [{ text: prompt }] }]
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: { responseMimeType: "application/json" }
             })
         });
 
         const geminiData = await geminiRes.json();
+
+        if (!geminiRes.ok) {
+            const apiError = geminiData.error ? geminiData.error.message : "Gemini API error";
+            return res.status(500).json({ error: "API Error: " + apiError });
+        }
+
         const rawText = geminiData.candidates[0].content.parts[0].text;
         const cleanJson = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
         const analysis = JSON.parse(cleanJson);
 
         return res.status(200).json(analysis);
     } catch (error) {
-        return res.status(500).json({ error: "Error during AI analysis. Please try again." });
+        return res.status(500).json({ error: "Server Error: " + error.message });
     }
 }
