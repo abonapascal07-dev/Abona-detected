@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Abona-Detected | Vérificateur de Liens & Anti-Arnaques</title>
+    <title>Abona-Detected | Scanner IA Anti-Arnaques</title>
     <style>
         :root {
             --primary: #2563eb;
@@ -20,28 +20,34 @@
         body { background-color: var(--dark); color: var(--text); padding: 20px; line-height: 1.5; }
         .container { max-width: 500px; margin: 0 auto; }
         header { text-align: center; margin-bottom: 25px; padding-top: 10px; }
-        header h1 { font-size: 1.8rem; color: #38bdf8; letter-spacing: -0.5px; }
+        header h1 { font-size: 1.8rem; color: #38bdf8; }
         header p { color: var(--muted); font-size: 0.9rem; margin-top: 5px; }
         
-        .scanner-box { background: var(--card); padding: 20px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); margin-bottom: 25px; }
+        .scanner-box { background: var(--card); padding: 20px; border-radius: 16px; margin-bottom: 25px; }
         input[type="text"] { width: 100%; padding: 14px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: white; font-size: 1rem; margin-bottom: 12px; outline: none; }
-        input[type="text"]:focus { border-color: #38bdf8; }
-        .btn-main { width: 100%; padding: 14px; border: none; border-radius: 10px; background: var(--primary); color: white; font-size: 1rem; font-weight: bold; cursor: pointer; transition: 0.2s; }
-        .btn-main:active { transform: scale(0.98); }
-        .btn-main:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-main { width: 100%; padding: 14px; border: none; border-radius: 10px; background: var(--primary); color: white; font-size: 1rem; font-weight: bold; cursor: pointer; }
+        .btn-main:disabled { opacity: 0.6; }
 
         .result-box { display: none; margin-top: 20px; padding: 16px; border-radius: 12px; background: #0f172a; border-left: 5px solid var(--muted); }
-        .score { font-size: 1.3rem; font-weight: bold; margin-bottom: 10px; }
+        .score-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .score-title { font-size: 1.15rem; font-weight: bold; }
+        .score-badge { padding: 4px 10px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; background: #1e293b; }
+        
+        .info-grid { background: #1e293b; padding: 12px; border-radius: 10px; margin-bottom: 12px; font-size: 0.88rem; }
+        .info-row { margin-bottom: 8px; border-bottom: 1px solid #334155; padding-bottom: 6px; }
+        .info-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .info-label { color: #38bdf8; font-weight: bold; display: block; font-size: 0.8rem; }
+
         .reasons { font-size: 0.9rem; color: #cbd5e1; padding-left: 18px; margin-bottom: 15px; }
         .reasons li { margin-bottom: 6px; }
-
-        .btn-share { width: 100%; padding: 12px; border: none; border-radius: 8px; background: var(--whatsapp); color: #0f172a; font-size: 0.95rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .advice { font-size: 0.9rem; font-weight: bold; padding: 10px; border-radius: 8px; background: rgba(255,255,255,0.05); margin-bottom: 15px; }
+        .btn-share { width: 100%; padding: 12px; border: none; border-radius: 8px; background: var(--whatsapp); color: #0f172a; font-size: 0.95rem; font-weight: bold; cursor: pointer; }
 
         .affiliate-section { background: var(--card); padding: 20px; border-radius: 16px; }
         .affiliate-section h2 { font-size: 1.1rem; margin-bottom: 6px; color: #38bdf8; }
         .affiliate-section p { font-size: 0.85rem; color: var(--muted); margin-bottom: 15px; }
         .grid-shops { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        .shop-card { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 15px; border-radius: 12px; text-decoration: none; color: white; font-weight: bold; text-align: center; transition: 0.2s; }
+        .shop-card { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 15px; border-radius: 12px; text-decoration: none; color: white; font-weight: bold; text-align: center; }
         .shop-card span { font-size: 0.75rem; font-weight: normal; opacity: 0.9; margin-top: 4px; }
         
         .amazon { background: linear-gradient(135deg, #f59e0b, #d97706); }
@@ -56,17 +62,37 @@
 
 <div class="container">
     <header>
-        <h1>🛡️ Abona-Detected</h1>
-        <p>Analyse approfondie en temps réel des boutiques, casinos et liens suspects.</p>
+        <h1>🛡️ Abona-Detected IA</h1>
+        <p>Notre IA visite le site, lit ses conditions et détecte les arnaques en temps réel.</p>
     </header>
 
     <div class="scanner-box">
         <input type="text" id="urlInput" placeholder="Collez le lien suspect ici (ex: https://...)">
-        <button id="scanBtn" class="btn-main" onclick="analyzeLink()">🔍 Analyser le lien en profondeur</button>
+        <button id="scanBtn" class="btn-main" onclick="analyzeLink()">🤖 Analyser le site avec l'IA</button>
 
         <div id="resultBox" class="result-box">
-            <div id="scoreText" class="score"></div>
+            <div class="score-header">
+                <span id="scoreTitle" class="score-title"></span>
+                <span id="scoreBadge" class="score-badge"></span>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-row">
+                    <span class="info-label">📌 NATURE DU SITE :</span>
+                    <span id="siteType"></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">📅 ANCIENNETÉ / DATE :</span>
+                    <span id="siteDate"></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">📜 CONDITIONS & LIVRAISON :</span>
+                    <span id="siteTerms"></span>
+                </div>
+            </div>
+
             <ul id="reasonsList" class="reasons"></ul>
+            <div id="adviceBox" class="advice"></div>
             <button class="btn-share" onclick="shareWhatsApp()">📲 Alerter mes amis sur WhatsApp</button>
         </div>
     </div>
@@ -76,7 +102,6 @@
         <p>Évitez les faux sites copiés ! Commandez directement sur les plateformes officielles sécurisées :</p>
         
         <div class="grid-shops">
-            <!-- REMPLACE LES 4 LIENS CI-DESSOUS PAR TES PROPRES LIENS D'AFFILIATION -->
             <a href="https://amazon.com" target="_blank" class="shop-card amazon">
                 Amazon
                 <span>Site Officiel Vérifié ↗</span>
@@ -97,7 +122,7 @@
     </div>
 
     <footer>
-        © 2026 Abona-Detected — Protection Anti-Arnaques
+        © 2026 Abona-Detected IA — Protection Anti-Arnaques
     </footer>
 </div>
 
@@ -106,10 +131,8 @@ let lastVerdict = "";
 let lastTestedUrl = "";
 
 async function analyzeLink() {
-    let rawUrl = document.getElementById('urlInput').value.trim().toLowerCase();
+    const rawUrl = document.getElementById('urlInput').value.trim();
     const resultBox = document.getElementById('resultBox');
-    const scoreText = document.getElementById('scoreText');
-    const reasonsList = document.getElementById('reasonsList');
     const scanBtn = document.getElementById('scanBtn');
 
     if (!rawUrl) {
@@ -117,91 +140,75 @@ async function analyzeLink() {
         return;
     }
 
-    if (!rawUrl.startsWith('http://') && !rawUrl.startsWith('https://')) {
-        rawUrl = 'https://' + rawUrl;
-    }
-
-    let urlObj;
-    try {
-        urlObj = new URL(rawUrl);
-    } catch (e) {
-        alert("Ce lien ne semble pas valide. Vérifiez l'adresse.");
-        return;
-    }
-
+    lastTestedUrl = rawUrl;
     scanBtn.disabled = true;
-    scanBtn.innerText = "⏳ Analyse des registres mondiaux...";
+    scanBtn.innerText = "🤖 L'IA visite le site et lit les conditions...";
     resultBox.style.display = 'none';
 
-    const domain = urlObj.hostname.replace(/^www\./, '');
-    lastTestedUrl = domain;
-    let riskScore = 0;
-    let reasons = [];
-
-    // 1. Vérification HTTPS
-    if (urlObj.protocol !== 'https:') {
-        riskScore += 35;
-        reasons.push("⚠️ Connexion non sécurisée (HTTP au lieu de HTTPS).");
-    }
-
-    // 2. Détection de sites copiés / Typosquatting
-    const brandKeywords = ['amazon', 'temu', 'jumia', 'aliexpress', 'paypal', 'nike', 'apple', 'binance', '1xbet', 'betclic', 'sportybet', 'bet9ja', 'opay', 'palmpay'];
-    const officialDomains = ['amazon.com', 'amazon.fr', 'temu.com', 'jumia.com', 'jumia.com.ng', 'jumia.ci', 'jumia.sn', 'jumia.ma', 'aliexpress.com', 'paypal.com', 'nike.com', 'apple.com', 'binance.com', '1xbet.com', 'sportybet.com', 'bet9ja.com', 'opayweb.com', 'palmpay.com'];
-
-    brandKeywords.forEach(brand => {
-        if (domain.includes(brand)) {
-            const isOfficial = officialDomains.some(off => domain === off || domain.endsWith('.' + off));
-            if (!isOfficial) {
-                riskScore += 65;
-                reasons.push(`🚨 ALERTE COPIE : Ce lien utilise le nom "${brand}" mais n'est pas le site officiel !`);
-            } else {
-                reasons.push(`✅ Domaine officiel reconnu pour ${brand}.`);
-            }
-        }
-    });
-
-    // 3. Extensions à haut risque
-    const riskyTlds = ['.xyz', '.top', '.club', '.online', '.site', '.shop', '.vip', '.win', '.bet', '.icu', '.buzz', '.cfd', '.sbs'];
-    if (riskyTlds.some(tld => domain.endsWith(tld))) {
-        riskScore += 30;
-        reasons.push("⚠️ Extension de domaine (.xyz, .top, .shop, .bet...) très utilisée par les sites éphémères.");
-    }
-
-    // 4. Mots-clés pièges
-    const scamWords = ['promo', 'gratuit', 'free', 'bonus', 'casino', 'win', 'gagner', 'cadeau', 'login', 'verify', 'securite', 'support', 'claim', 'reward', 'giveaway'];
-    if (scamWords.some(word => domain.includes(word))) {
-        riskScore += 25;
-        reasons.push("⚠️ Mots suspects dans l'adresse du site (souvent utilisés pour le phishing, faux cadeaux ou faux casinos).");
-    }
-
-    // 5. Trop de tirets
-    if ((domain.match(/-/g) || []).length >= 2) {
-        riskScore += 20;
-        reasons.push("⚠️ Adresse complexe avec plusieurs tirets (technique fréquente des faux sites).");
-    }
-
-    // 6. Vérification DNS réelle via Google Public DNS
     try {
-        const dnsRes = await fetch("https://dns.google" + encodeURIComponent(domain) + "&type=A");
-        const dnsData = await dnsRes.json();
-        if (dnsData.Status !== 0 || !dnsData.Answer) {
-            riskScore += 40;
-            reasons.push("🚫 Ce domaine n'existe pas ou est hors ligne (lien mort ou bloqué).");
+        const response = await fetch('/api/scan', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url: rawUrl })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert(data.error || "Erreur lors de l'analyse.");
+            scanBtn.disabled = false;
+            scanBtn.innerText = "🤖 Analyser le site avec l'IA";
+            return;
         }
+
+        const scoreTitle = document.getElementById('scoreTitle');
+        const scoreBadge = document.getElementById('scoreBadge');
+
+        if (data.niveau_risque === 'DANGER') {
+            resultBox.style.borderLeftColor = 'var(--danger)';
+            scoreTitle.style.color = 'var(--danger)';
+            scoreTitle.innerText = "🛑 DANGER : Arnaque détectée";
+        } else if (data.niveau_risque === 'PRUDENCE') {
+            resultBox.style.borderLeftColor = 'var(--warning)';
+            scoreTitle.style.color = 'var(--warning)';
+            scoreTitle.innerText = "⚠️ PRUDENCE : Site suspect";
+        } else {
+            resultBox.style.borderLeftColor = 'var(--success)';
+            scoreTitle.style.color = 'var(--success)';
+            scoreTitle.innerText = "✅ Site apparemment fiable";
+        }
+
+        scoreBadge.innerText = `Confiance : ${data.score_confiance}/100`;
+        document.getElementById('siteType').innerText = data.type_site;
+        document.getElementById('siteDate').innerText = data.date_creation;
+        document.getElementById('siteTerms').innerText = data.conditions_et_livraison;
+        document.getElementById('adviceBox').innerText = "💡 Conseil : " + data.conseil_final;
+
+        const reasonsList = document.getElementById('reasonsList');
+        reasonsList.innerHTML = '';
+        (data.analyse_detaillee || []).forEach(point => {
+            const li = document.createElement('li');
+            li.innerText = point;
+            reasonsList.appendChild(li);
+        });
+
+        lastVerdict = `${scoreTitle.innerText} (${data.type_site})`;
+        resultBox.style.display = 'block';
+
     } catch (err) {
-        // Ignorer si blocage réseau
+        alert("Erreur de connexion. Vérifiez votre internet et réessayez.");
+    } finally {
+        scanBtn.disabled = false;
+        scanBtn.innerText = "🤖 Analyser le site avec l'IA";
     }
+}
 
-    // 7. Vérification de l'âge réel du domaine via RDAP (Registre mondial gratuit)
-    try {
-        const rdapRes = await fetch("https://rdap.org" + encodeURIComponent(domain));
-        if (rdapRes.ok) {
-            const rdapData = await rdapRes.json();
-            const regEvent = rdapData.events && rdapData.events.find(e => e.eventAction === 'registration');
-            if (regEvent && regEvent.eventDate) {
-                const createdDate = new Date(regEvent.eventDate);
-                const now = new Date();
-                const ageInDays = Math.floor((now - createdDate) / (1000 * 60 * 60 * 24));
+function shareWhatsApp() {
+    const appUrl = window.location.href;
+    const text = "🛡️ Analyse IA de *" + lastTestedUrl + "* sur Abona-Detected :\n" + lastVerdict + "\n\nVérifie tes liens avant d'acheter ici 👉 " + appUrl;
+    window.open("https://whatsapp.com" + encodeURIComponent(text), '_blank');
+}
+</script>
 
-                if (ageInDays < 30) {
-                    riskScore += 50;
+</body>
+</html>
