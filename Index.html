@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abona-Detected | Vérificateur de Liens & Anti-Arnaques</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --dark: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --success: #10b981;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background-color: var(--dark); color: var(--text); padding: 20px; line-height: 1.5; }
+        .container { max-width: 500px; margin: 0 auto; }
+        header { text-align: center; margin-bottom: 25px; padding-top: 10px; }
+        header h1 { font-size: 1.8rem; color: #38bdf8; letter-spacing: -0.5px; }
+        header p { color: var(--muted); font-size: 0.9rem; margin-top: 5px; }
+        
+        .scanner-box { background: var(--card); padding: 20px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); margin-bottom: 25px; }
+        input[type="text"] { width: 100%; padding: 14px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: white; font-size: 1rem; margin-bottom: 12px; outline: none; }
+        input[type="text"]:focus { border-color: #38bdf8; }
+        button { width: 100%; padding: 14px; border: none; border-radius: 10px; background: var(--primary); color: white; font-size: 1rem; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        button:active { transform: scale(0.98); }
+
+        .result-box { display: none; margin-top: 20px; padding: 16px; border-radius: 12px; background: #0f172a; border-left: 5px solid var(--muted); }
+        .score { font-size: 1.4rem; font-weight: bold; margin-bottom: 8px; }
+        .reasons { font-size: 0.9rem; color: #cbd5e1; padding-left: 18px; }
+        .reasons li { margin-bottom: 5px; }
+
+        .affiliate-section { background: var(--card); padding: 20px; border-radius: 16px; }
+        .affiliate-section h2 { font-size: 1.1rem; margin-bottom: 6px; color: #38bdf8; }
+        .affiliate-section p { font-size: 0.85rem; color: var(--muted); margin-bottom: 15px; }
+        .grid-shops { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .shop-card { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 15px; border-radius: 12px; text-decoration: none; color: white; font-weight: bold; text-align: center; transition: 0.2s; }
+        .shop-card span { font-size: 0.75rem; font-weight: normal; opacity: 0.9; margin-top: 4px; }
+        
+        .amazon { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .temu { background: linear-gradient(135deg, #f97316, #ea580c); }
+        .jumia { background: linear-gradient(135deg, #eab308, #ca8a04); color: #0f172a; }
+        .aliexpress { background: linear-gradient(135deg, #ef4444, #dc2626); }
+
+        footer { text-align: center; margin-top: 30px; font-size: 0.8rem; color: var(--muted); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🛡️ Abona-Detected</h1>
+        <p>Vérifiez instantanément si un site, une boutique ou un casino est une arnaque.</p>
+    </header>
+
+    <div class="scanner-box">
+        <input type="text" id="urlInput" placeholder="Collez le lien suspect ici (ex: https://...)">
+        <button onclick="analyzeLink()">🔍 Analyser le lien</button>
+
+        <div id="resultBox" class="result-box">
+            <div id="scoreText" class="score"></div>
+            <ul id="reasonsList" class="reasons"></ul>
+        </div>
+    </div>
+
+    <div class="affiliate-section">
+        <h2>✅ Boutiques Officielles Vérifiées</h2>
+        <p>Évitez les faux sites copiés ! Commandez directement sur les plateformes officielles sécurisées :</p>
+        
+        <div class="grid-shops">
+            <!-- REMPLACE LES LIENS CI-DESSOUS PAR TES PROPRES LIENS D'AFFILIATION -->
+            <a href="https://amazon.fr" target="_blank" class="shop-card amazon">
+                Amazon
+                <span>Site Officiel Vérifié ↗</span>
+            </a>
+            <a href="https://temu.com" target="_blank" class="shop-card temu">
+                Temu
+                <span>Promos Officielles ↗</span>
+            </a>
+            <a href="https://jumia.com.ng" target="_blank" class="shop-card jumia">
+                Jumia
+                <span>Boutique Certifiée ↗</span>
+            </a>
+            <a href="https://aliexpress.com" target="_blank" class="shop-card aliexpress">
+                AliExpress
+                <span>Acheteurs Protégés ↗</span>
+            </a>
+        </div>
+    </div>
+
+    <footer>
+        © 2026 Abona-Detected — Protection Anti-Arnaques
+    </footer>
+</div>
+
+<script>
+function analyzeLink() {
+    let rawUrl = document.getElementById('urlInput').value.trim().toLowerCase();
+    const resultBox = document.getElementById('resultBox');
+    const scoreText = document.getElementById('scoreText');
+    const reasonsList = document.getElementById('reasonsList');
+
+    if (!rawUrl) {
+        alert("Veuillez coller un lien à analyser.");
+        return;
+    }
+
+    if (!rawUrl.startsWith('http://') && !rawUrl.startsWith('https://')) {
+        rawUrl = 'https://' + rawUrl;
+    }
+
+    let urlObj;
+    try {
+        urlObj = new URL(rawUrl);
+    } catch (e) {
+        alert("Ce lien ne semble pas valide. Vérifiez l'adresse.");
+        return;
+    }
+
+    const domain = urlObj.hostname;
+    let riskScore = 0;
+    let reasons = [];
+
+    // 1. Vérification HTTPS
+    if (urlObj.protocol !== 'https:') {
+        riskScore += 35;
+        reasons.push("⚠️ Connexion non sécurisée (HTTP au lieu de HTTPS).");
+    }
+
+    // 2. Détection de sites copiés / Typosquatting
+    const brandKeywords = ['amazon', 'temu', 'jumia', 'aliexpress', 'paypal', 'nike', 'apple', 'binance', '1xbet', 'betclic'];
+    const officialDomains = ['amazon.com', 'amazon.fr', 'temu.com', 'jumia.com', 'jumia.com.ng', 'jumia.ci', 'jumia.sn', 'jumia.ma', 'aliexpress.com', 'paypal.com', 'nike.com', 'apple.com', 'binance.com'];
+
+    brandKeywords.forEach(brand => {
+        if (domain.includes(brand)) {
+            const isOfficial = officialDomains.some(off => domain === off || domain.endsWith('.' + off));
+            if (!isOfficial) {
+                riskScore += 60;
+                reasons.push(`🚨 ALERTE COPIE : Ce lien utilise le nom "${brand}" mais n'est pas le site officiel !`);
+            } else {
+                reasons.push(`✅ Domaine officiel reconnu pour ${brand}.`);
+            }
+        }
+    });
+
+    // 3. Extensions à haut risque fréquentes dans les arnaques
+    const riskyTlds = ['.xyz', '.top', '.club', '.online', '.site', '.shop', '.vip', '.win', '.bet', '.icu', '.buzz'];
+    if (riskyTlds.some(tld => domain.endsWith(tld))) {
+        riskScore += 30;
+        reasons.push("⚠️ Extension de domaine (.xyz, .top, .shop, .bet...) très utilisée par les sites éphémères.");
+    }
+
+    // 4. Mots-clés pièges (Casinos / Fausses promos)
+    const scamWords = ['promo', 'gratuit', 'free', 'bonus', 'casino', 'win', 'gagner', 'cadeau', 'login', 'verify', 'securite', 'support'];
+    if (scamWords.some(word => domain.includes(word))) {
+        riskScore += 25;
+        reasons.push("⚠️ Mots suspects dans l'adresse du site (souvent utilisés pour le phishing ou faux casinos).");
+    }
+
+    // 5. Trop de tirets ou sous-domaines
+    if ((domain.match(/-/g) || []).length >= 2) {
+        riskScore += 20;
+        reasons.push("⚠️ Adresse complexe avec plusieurs tirets (technique fréquente des faux sites).");
+    }
+
+    // Affichage du verdict
+    resultBox.style.display = 'block';
+    reasonsList.innerHTML = '';
+
+    if (riskScore >= 50) {
+        resultBox.style.borderLeftColor = 'var(--danger)';
+        scoreText.style.color = 'var(--danger)';
+        scoreText.innerText = "🛑 DANGER : Forte probabilité d'arnaque !";
+        reasons.push("👉 Ne entrez jamais votre carte bancaire ici. Utilisez nos boutiques officielles ci-dessous.");
+    } else if (riskScore >= 20) {
+        resultBox.style.borderLeftColor = 'var(--warning)';
+        scoreText.style.color = 'var(--warning)';
+        scoreText.innerText = "⚠️ PRUDENCE : Site suspect ou récent";
+        reasons.push("👉 Vérifiez les avis avant de payer ou préférez les boutiques certifiées ci-dessous.");
+    } else {
+        resultBox.style.borderLeftColor = 'var(--success)';
+        scoreText.style.color = 'var(--success)';
+        scoreText.innerText = "✅ Aucun signal d'arnaque évident détecté";
+        if (reasons.length === 0) {
+            reasons.push("Le format du lien est propre, mais restez toujours vigilant lors du paiement.");
+        }
+    }
+
+    reasons.forEach(r => {
+        const li = document.createElement('li');
+        li.innerText = r;
+        reasonsList.appendChild(li);
+    });
+}
+</script>
+
+</body>
+</html>
