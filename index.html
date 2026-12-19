@@ -14,6 +14,7 @@
             --danger: #ef4444;
             --warning: #f59e0b;
             --success: #10b981;
+            --whatsapp: #22c55e;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         body { background-color: var(--dark); color: var(--text); padding: 20px; line-height: 1.5; }
@@ -25,13 +26,16 @@
         .scanner-box { background: var(--card); padding: 20px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); margin-bottom: 25px; }
         input[type="text"] { width: 100%; padding: 14px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: white; font-size: 1rem; margin-bottom: 12px; outline: none; }
         input[type="text"]:focus { border-color: #38bdf8; }
-        button { width: 100%; padding: 14px; border: none; border-radius: 10px; background: var(--primary); color: white; font-size: 1rem; font-weight: bold; cursor: pointer; transition: 0.2s; }
-        button:active { transform: scale(0.98); }
+        .btn-main { width: 100%; padding: 14px; border: none; border-radius: 10px; background: var(--primary); color: white; font-size: 1rem; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .btn-main:active { transform: scale(0.98); }
+        .btn-main:disabled { opacity: 0.6; cursor: not-allowed; }
 
         .result-box { display: none; margin-top: 20px; padding: 16px; border-radius: 12px; background: #0f172a; border-left: 5px solid var(--muted); }
-        .score { font-size: 1.4rem; font-weight: bold; margin-bottom: 8px; }
-        .reasons { font-size: 0.9rem; color: #cbd5e1; padding-left: 18px; }
-        .reasons li { margin-bottom: 5px; }
+        .score { font-size: 1.3rem; font-weight: bold; margin-bottom: 10px; }
+        .reasons { font-size: 0.9rem; color: #cbd5e1; padding-left: 18px; margin-bottom: 15px; }
+        .reasons li { margin-bottom: 6px; }
+
+        .btn-share { width: 100%; padding: 12px; border: none; border-radius: 8px; background: var(--whatsapp); color: #0f172a; font-size: 0.95rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
 
         .affiliate-section { background: var(--card); padding: 20px; border-radius: 16px; }
         .affiliate-section h2 { font-size: 1.1rem; margin-bottom: 6px; color: #38bdf8; }
@@ -53,16 +57,17 @@
 <div class="container">
     <header>
         <h1>🛡️ Abona-Detected</h1>
-        <p>Vérifiez instantanément si un site, une boutique ou un casino est une arnaque.</p>
+        <p>Analyse approfondie en temps réel des boutiques, casinos et liens suspects.</p>
     </header>
 
     <div class="scanner-box">
         <input type="text" id="urlInput" placeholder="Collez le lien suspect ici (ex: https://...)">
-        <button onclick="analyzeLink()">🔍 Analyser le lien</button>
+        <button id="scanBtn" class="btn-main" onclick="analyzeLink()">🔍 Analyser le lien en profondeur</button>
 
         <div id="resultBox" class="result-box">
             <div id="scoreText" class="score"></div>
             <ul id="reasonsList" class="reasons"></ul>
+            <button class="btn-share" onclick="shareWhatsApp()">📲 Alerter mes amis sur WhatsApp</button>
         </div>
     </div>
 
@@ -97,11 +102,15 @@
 </div>
 
 <script>
-function analyzeLink() {
+let lastVerdict = "";
+let lastTestedUrl = "";
+
+async function analyzeLink() {
     let rawUrl = document.getElementById('urlInput').value.trim().toLowerCase();
     const resultBox = document.getElementById('resultBox');
     const scoreText = document.getElementById('scoreText');
     const reasonsList = document.getElementById('reasonsList');
+    const scanBtn = document.getElementById('scanBtn');
 
     if (!rawUrl) {
         alert("Veuillez coller un lien à analyser.");
@@ -120,7 +129,12 @@ function analyzeLink() {
         return;
     }
 
-    const domain = urlObj.hostname;
+    scanBtn.disabled = true;
+    scanBtn.innerText = "⏳ Analyse des registres mondiaux...";
+    resultBox.style.display = 'none';
+
+    const domain = urlObj.hostname.replace(/^www\./, '');
+    lastTestedUrl = domain;
     let riskScore = 0;
     let reasons = [];
 
@@ -131,14 +145,14 @@ function analyzeLink() {
     }
 
     // 2. Détection de sites copiés / Typosquatting
-    const brandKeywords = ['amazon', 'temu', 'jumia', 'aliexpress', 'paypal', 'nike', 'apple', 'binance', '1xbet', 'betclic'];
-    const officialDomains = ['amazon.com', 'amazon.fr', 'temu.com', 'jumia.com', 'jumia.com.ng', 'jumia.ci', 'jumia.sn', 'jumia.ma', 'aliexpress.com', 'paypal.com', 'nike.com', 'apple.com', 'binance.com'];
+    const brandKeywords = ['amazon', 'temu', 'jumia', 'aliexpress', 'paypal', 'nike', 'apple', 'binance', '1xbet', 'betclic', 'sportybet', 'bet9ja'];
+    const officialDomains = ['amazon.com', 'amazon.fr', 'temu.com', 'jumia.com', 'jumia.com.ng', 'jumia.ci', 'jumia.sn', 'jumia.ma', 'aliexpress.com', 'paypal.com', 'nike.com', 'apple.com', 'binance.com', '1xbet.com', 'sportybet.com', 'bet9ja.com'];
 
     brandKeywords.forEach(brand => {
         if (domain.includes(brand)) {
             const isOfficial = officialDomains.some(off => domain === off || domain.endsWith('.' + off));
             if (!isOfficial) {
-                riskScore += 60;
+                riskScore += 65;
                 reasons.push(`🚨 ALERTE COPIE : Ce lien utilise le nom "${brand}" mais n'est pas le site officiel !`);
             } else {
                 reasons.push(`✅ Domaine officiel reconnu pour ${brand}.`);
@@ -146,56 +160,51 @@ function analyzeLink() {
         }
     });
 
-    // 3. Extensions à haut risque fréquentes dans les arnaques
-    const riskyTlds = ['.xyz', '.top', '.club', '.online', '.site', '.shop', '.vip', '.win', '.bet', '.icu', '.buzz'];
+    // 3. Extensions à haut risque
+    const riskyTlds = ['.xyz', '.top', '.club', '.online', '.site', '.shop', '.vip', '.win', '.bet', '.icu', '.buzz', '.cfd', '.sbs'];
     if (riskyTlds.some(tld => domain.endsWith(tld))) {
         riskScore += 30;
         reasons.push("⚠️ Extension de domaine (.xyz, .top, .shop, .bet...) très utilisée par les sites éphémères.");
     }
 
-    // 4. Mots-clés pièges (Casinos / Fausses promos)
-    const scamWords = ['promo', 'gratuit', 'free', 'bonus', 'casino', 'win', 'gagner', 'cadeau', 'login', 'verify', 'securite', 'support'];
+    // 4. Mots-clés pièges
+    const scamWords = ['promo', 'gratuit', 'free', 'bonus', 'casino', 'win', 'gagner', 'cadeau', 'login', 'verify', 'securite', 'support', 'claim', 'reward'];
     if (scamWords.some(word => domain.includes(word))) {
         riskScore += 25;
         reasons.push("⚠️ Mots suspects dans l'adresse du site (souvent utilisés pour le phishing ou faux casinos).");
     }
 
-    // 5. Trop de tirets ou sous-domaines
+    // 5. Trop de tirets
     if ((domain.match(/-/g) || []).length >= 2) {
         riskScore += 20;
         reasons.push("⚠️ Adresse complexe avec plusieurs tirets (technique fréquente des faux sites).");
     }
 
-    // Affichage du verdict
-    resultBox.style.display = 'block';
-    reasonsList.innerHTML = '';
-
-    if (riskScore >= 50) {
-        resultBox.style.borderLeftColor = 'var(--danger)';
-        scoreText.style.color = 'var(--danger)';
-        scoreText.innerText = "🛑 DANGER : Forte probabilité d'arnaque !";
-        reasons.push("👉 Ne entrez jamais votre carte bancaire ici. Utilisez nos boutiques officielles ci-dessous.");
-    } else if (riskScore >= 20) {
-        resultBox.style.borderLeftColor = 'var(--warning)';
-        scoreText.style.color = 'var(--warning)';
-        scoreText.innerText = "⚠️ PRUDENCE : Site suspect ou récent";
-        reasons.push("👉 Vérifiez les avis avant de payer ou préférez les boutiques certifiées ci-dessous.");
-    } else {
-        resultBox.style.borderLeftColor = 'var(--success)';
-        scoreText.style.color = 'var(--success)';
-        scoreText.innerText = "✅ Aucun signal d'arnaque évident détecté";
-        if (reasons.length === 0) {
-            reasons.push("Le format du lien est propre, mais restez toujours vigilant lors du paiement.");
+    // 6. Vérification DNS réelle via Google Public DNS
+    try {
+        const dnsRes = await fetch(`https://dns.google{domain}&type=A`);
+        const dnsData = await dnsRes.json();
+        if (dnsData.Status !== 0 || !dnsData.Answer) {
+            riskScore += 40;
+            reasons.push("🚫 Ce domaine n'existe pas ou est hors ligne (lien mort ou bloqué).");
         }
+    } catch (err) {
+        // Ignorer si blocage réseau
     }
 
-    reasons.forEach(r => {
-        const li = document.createElement('li');
-        li.innerText = r;
-        reasonsList.appendChild(li);
-    });
-}
-</script>
+    // 7. Vérification de l'âge réel du domaine via RDAP (Registre mondial gratuit)
+    try {
+        const rdapRes = await fetch(`https://rdap.org{domain}`);
+        if (rdapRes.ok) {
+            const rdapData = await rdapRes.json();
+            const regEvent = rdapData.events?.find(e => e.eventAction === 'registration');
+            if (regEvent && regEvent.eventDate) {
+                const createdDate = new Date(regEvent.eventDate);
+                const now = new Date();
+                const ageInDays = Math.floor((now - createdDate) / (1000 * 60 * 60 * 24));
 
-</body>
-</html>
+                if (ageInDays < 30) {
+                    riskScore += 50;
+                    reasons.push(`🚨 SITE TOUT RÉCENT : Créé il y a seulement ${ageInDays} jour(s) ! Très fort risque d'arnaque.`);
+                } else if (ageInDays < 180) {
+                    riskScore += 20;
