@@ -89,7 +89,7 @@ Respond ONLY in valid JSON (no markdown, no extra text) in English using these e
             "generativelanguage.",
             "googleapis.com",
             "/v1beta/models/",
-            "gemini-2.5-flash:generateContent?key=",
+            "gemini-3.5-flash-lite:generateContent?key=",
             apiKey
         ].join("");
 
