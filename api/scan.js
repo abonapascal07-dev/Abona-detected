@@ -83,7 +83,7 @@ Respond ONLY in valid JSON (no markdown, no extra text) in English using these e
   "final_advice": "Clear one-sentence advice for the user"
 }`;
 
-    try {
+    ry {
         const geminiEndpoint = [
             "https://",
             "generativelanguage.",
@@ -109,12 +109,4 @@ Respond ONLY in valid JSON (no markdown, no extra text) in English using these e
             return res.status(500).json({ error: "API Error: " + apiError });
         }
 
-        const rawText = geminiData.candidates[0].content.parts[0].text;
-        const cleanJson = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
-        const analysis = JSON.parse(cleanJson);
-
-        return res.status(200).json(analysis);
-    } catch (error) {
-        return res.status(500).json({ error: "Server Error: " + error.message });
-    }
-}
+        const rawText = gem
