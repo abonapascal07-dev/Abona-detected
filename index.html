@@ -131,7 +131,7 @@
           <li>Alert when a lookalike domain appears</li>
           <li>Downloadable reports</li>
         </ul>
-        <a href="https://flutterwave.com/pay/tgkqwrlym7kb" class="btn-plan" target="_blank" rel="noopener">Choose Pro</a>
+        <a href="mailto:abonapascal07@gmail.com?subject=Abona-Detected%20Pro%20waitlist" class="btn-plan">Join waitlist</a>
       </div>
 
       <div class="plan">
@@ -146,7 +146,7 @@
       </div>
     </div>
 
-    <p class="pricing-note">Payments via Flutterwave. Prices in USD. Single payment links: subscriptions are not automatic yet.</p>
+    <p class="pricing-note">Payments via Flutterwave. Prices in USD. Pro and Enterprise features are coming soon. Standard access is activated after payment.</p>
   </div>
 
   <div class="scanner-box">
@@ -249,7 +249,13 @@
         body: JSON.stringify({ url: rawUrl })
       });
 
-      const data = await response.json();
+      let data;
+      try {
+        data = await response.json();
+      } catch (e) {
+        alert("The server took too long or had a temporary error. Please try again in a few seconds.");
+        return;
+      }
 
       if (!response.ok) {
         alert(data.error || "Error analyzing link.");
