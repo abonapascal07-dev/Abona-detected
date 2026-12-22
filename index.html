@@ -28,9 +28,6 @@
     .btn-main { width: 100%; padding: 14px; border: none; border-radius: 10px; background: var(--primary); color: white; font-size: 1rem; font-weight: bold; cursor: pointer; }
     .btn-main:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    .ad-box { display: none; margin-top: 18px; background: var(--dark); border: 1px dashed #38bdf8; border-radius: 12px; padding: 12px; text-align: center; }
-    .ad-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 8px; }
-
     .result-box { display: none; margin-top: 20px; padding: 16px; border-radius: 12px; background: var(--dark); border-left: 5px solid var(--danger); }
     .score-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .score-title { font-size: 1.15rem; font-weight: bold; }
@@ -72,11 +69,6 @@
   <div class="scanner-box">
     <input type="text" id="urlInput" placeholder="Paste suspicious link here (e.g. https://...)" />
     <button id="scanBtn" class="btn-main" onclick="analyzeLink()">🤖 Analyze Website with AI</button>
-
-    <div id="adBox" class="ad-box">
-      <div class="ad-label">⏳ AI Scanning in progress... Sponsored Ad</div>
-      <div id="container-6d97facabc73c725f02bb160a036ba7a"></div>
-    </div>
 
     <div id="resultBox" class="result-box">
       <div class="score-header">
@@ -142,23 +134,11 @@
 
   let lastVerdict = "";
   let lastTestedUrl = "";
-  let adInitialized = false;
-
-  function loadAdsterra() {
-    if (adInitialized) return;
-    adInitialized = true;
-    const s = document.createElement('script');
-    s.async = true;
-    s.setAttribute('data-cfasync', 'false');
-    s.src = ["https://", "bauval.", "org/21/6d97facabc73c725f02bb160a036ba7a"].join("");
-    document.getElementById('adBox').appendChild(s);
-  }
 
   async function analyzeLink() {
     const rawUrl = document.getElementById('urlInput').value.trim();
     const resultBox = document.getElementById('resultBox');
     const scanBtn = document.getElementById('scanBtn');
-    const adBox = document.getElementById('adBox');
 
     if (!rawUrl) {
       alert("Please paste a link to analyze.");
@@ -169,8 +149,6 @@
     scanBtn.disabled = true;
     scanBtn.innerText = "🤖 AI is visiting site & reading terms...";
     resultBox.style.display = 'none';
-    adBox.style.display = 'block';
-    loadAdsterra();
 
     try {
       const response = await fetch('/api/scan', {
@@ -223,11 +201,9 @@
 
       lastVerdict = `${scoreTitle.innerText} (${data.site_type})`;
       resultBox.style.display = 'block';
-      adBox.style.display = 'none';
 
     } catch (err) {
       alert("Connection error. Check your internet and try again.");
-      adBox.style.display = 'none';
     } finally {
       scanBtn.disabled = false;
       scanBtn.innerText = "🤖 Analyze Website with AI";
