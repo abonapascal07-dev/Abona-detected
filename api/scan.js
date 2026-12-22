@@ -24,7 +24,7 @@ export default async function handler(req, res) {
   try {
     const rdapController = new AbortController();
     const rdapTimeout = setTimeout(() => rdapController.abort(), 3000);
-    const rdapUrl = `https://rdap.org{encodeURIComponent(domain)}`;
+    const rdapUrl = ["https://", "rdap.", "org/domain/", encodeURIComponent(domain)].join("");
     const rdapRes = await fetch(rdapUrl, { signal: rdapController.signal });
     clearTimeout(rdapTimeout);
 
@@ -88,7 +88,14 @@ Respond ONLY in valid JSON (no markdown, no extra text) in English using these e
 }`;
 
   try {
-    const geminiEndpoint = `https://googleapis.com{apiKey}`;
+    const geminiEndpoint = [
+      "https://",
+      "generativelanguage.",
+      "googleapis.com",
+      "/v1beta/models/",
+      "gemini-3-flash-preview:generateContent?key=",
+      apiKey
+    ].join("");
 
     const geminiRes = await fetch(geminiEndpoint, {
       method: 'POST',
