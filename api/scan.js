@@ -64,6 +64,22 @@ export default async function handler(req, res) {
     siteContent = "Site blocked, protected by anti-bot, or offline.";
   }
 
+  if (!siteReachable) {
+    return res.status(200).json({
+      risk_level: "CAUTION",
+      trust_score: 40,
+      site_type: "Unknown (page not readable)",
+      creation_date: domainAgeInfo,
+      terms_and_delivery: "Could not be checked: the site did not respond to the scan.",
+      detailed_analysis: [
+        "The page could not be read by the scanner.",
+        "This does not prove the site is a scam, but the check is incomplete.",
+        "Verify the seller independently before paying."
+      ],
+      final_advice: "Check the exact address and compare it with the official site before buying."
+    });
+  }
+
   const apiKey = (process.env.GEMINI_API_KEY || "").trim();
   if (!apiKey) {
     return res.status(500).json({ error: 'Missing GEMINI_API_KEY on Vercel.' });
