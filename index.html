@@ -1,214 +1,197 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Abona-Detected | AI Scam & Fake Store Detector</title>
-    <style>
-        :root {
-            --primary: #2563eb;
-            --dark: #0f172a;
-            --card: #1e293b;
-            --text: #f8fafc;
-            --muted: #94a3b8;
-            --danger: #ef4444;
-            --warning: #f59e0b;
-            --success: #10b981;
-            --whatsapp: #22c55e;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background-color: var(--dark); color: var(--text); padding: 20px; line-height: 1.5; }
-        .container { max-width: 500px; margin: 0 auto; }
-        header { text-align: center; margin-bottom: 25px; padding-top: 10px; }
-        header h1 { font-size: 1.8rem; color: #38bdf8; }
-        header p { color: var(--muted); font-size: 0.9rem; margin-top: 5px; }
-        
-        .scanner-box { background: var(--card); padding: 20px; border-radius: 16px; margin-bottom: 25px; }
-        input[type="text"] { width: 100%; padding: 14px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: white; font-size: 1rem; margin-bottom: 12px; outline: none; }
-        .btn-main { width: 100%; padding: 14px; border: none; border-radius: 10px; background: var(--primary); color: white; font-size: 1rem; font-weight: bold; cursor: pointer; }
-        .btn-main:disabled { opacity: 0.6; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abona-Detected AI — Real-Time Scam Detector</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: #0b1120; color: #f8fafc; display: flex; justify-content: center; padding: 20px; }
+    .container { width: 100%; max-width: 480px; }
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { font-size: 1.65rem; margin: 0 0 8px; color: #38bdf8; }
+    header p { font-size: 0.9rem; color: #94a3b8; margin: 0; line-height: 1.4; }
+    .search-box { background: #1e293b; padding: 16px; border-radius: 14px; border: 1px solid #334155; }
+    input { width: 100%; padding: 14px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 1rem; margin-bottom: 12px; }
+    button { width: 100%; padding: 14px; border-radius: 10px; border: none; background: #2563eb; color: #fff; font-size: 1rem; font-weight: 600; cursor: pointer; }
+    button:disabled { background: #475569; cursor: not-allowed; }
+    .error-box { display: none; margin-top: 14px; padding: 12px; border-radius: 10px; background: #450a0a; border: 1px solid #ef4444; color: #fca5a5; font-size: 0.9rem; }
+    
+    /* ZONE PUBLICITAIRE ADSTERRA */
+    .ad-container { display: none; margin-top: 18px; background: #1e293b; border: 1px dashed #38bdf8; border-radius: 14px; padding: 12px; text-align: center; }
+    .ad-label { font-size: 0.72rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+    .ad-slot { width: 100%; min-height: 120px; margin: 0 auto; background: #0f172a; border-radius: 8px; overflow: hidden; padding: 6px; }
 
-        .result-box { display: none; margin-top: 20px; padding: 16px; border-radius: 12px; background: #0f172a; border-left: 5px solid var(--muted); }
-        .score-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-        .score-title { font-size: 1.15rem; font-weight: bold; }
-        .score-badge { padding: 4px 10px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; background: #1e293b; }
-        
-        .info-grid { background: #1e293b; padding: 12px; border-radius: 10px; margin-bottom: 12px; font-size: 0.88rem; }
-        .info-row { margin-bottom: 8px; border-bottom: 1px solid #334155; padding-bottom: 6px; }
-        .info-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
-        .info-label { color: #38bdf8; font-weight: bold; display: block; font-size: 0.8rem; }
+    /* RESULTATS */
+    .result-card { display: none; margin-top: 20px; background: #1e293b; border-radius: 14px; padding: 18px; border-left: 5px solid #ef4444; }
+    .result-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 10px; }
+    .risk-badge { font-size: 1.15rem; font-weight: 700; color: #f87171; }
+    .trust-badge { background: #0f172a; padding: 8px 12px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; white-space: nowrap; }
+    .info-block { background: #0f172a; padding: 12px; border-radius: 10px; margin-bottom: 12px; }
+    .info-label { font-size: 0.75rem; font-weight: 700; color: #38bdf8; text-transform: uppercase; margin-bottom: 4px; }
+    .info-text { font-size: 0.9rem; color: #e2e8f0; line-height: 1.4; }
+    ul { padding-left: 18px; margin: 14px 0; color: #cbd5e1; font-size: 0.9rem; line-height: 1.5; }
+    li { margin-bottom: 8px; }
+    .whatsapp-btn { display: block; text-align: center; background: #16a34a; color: #fff; text-decoration: none; padding: 14px; border-radius: 10px; font-weight: 600; margin-top: 14px; font-size: 0.95rem; }
 
-        .reasons { font-size: 0.9rem; color: #cbd5e1; padding-left: 18px; margin-bottom: 15px; }
-        .reasons li { margin-bottom: 6px; }
-        .advice { font-size: 0.9rem; font-weight: bold; padding: 10px; border-radius: 8px; background: rgba(255,255,255,0.05); margin-bottom: 15px; }
-        .btn-share { width: 100%; padding: 12px; border: none; border-radius: 8px; background: var(--whatsapp); color: #0f172a; font-size: 0.95rem; font-weight: bold; cursor: pointer; }
-
-        .affiliate-section { background: var(--card); padding: 20px; border-radius: 16px; }
-        .affiliate-section h2 { font-size: 1.1rem; margin-bottom: 6px; color: #38bdf8; }
-        .affiliate-section p { font-size: 0.85rem; color: var(--muted); margin-bottom: 15px; }
-        .grid-shops { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        .shop-card { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 15px; border-radius: 12px; text-decoration: none; color: white; font-weight: bold; text-align: center; }
-        .shop-card span { font-size: 0.72rem; font-weight: normal; opacity: 0.95; margin-top: 4px; line-height: 1.3; }
-        
-        .amazon { background: linear-gradient(135deg, #f59e0b, #d97706); }
-        .temu { background: linear-gradient(135deg, #f97316, #ea580c); }
-        .jumia { background: linear-gradient(135deg, #eab308, #ca8a04); color: #0f172a; }
-        .aliexpress { background: linear-gradient(135deg, #ef4444, #dc2626); }
-
-        footer { text-align: center; margin-top: 30px; font-size: 0.8rem; color: var(--muted); }
-    </style>
+    /* BOUTIQUES OFFICIELLES */
+    .stores-section { margin-top: 24px; background: #1e293b; padding: 16px; border-radius: 14px; border: 1px solid #334155; }
+    .stores-title { font-size: 1rem; font-weight: 700; margin: 0 0 6px; color: #4ade80; }
+    .stores-sub { font-size: 0.82rem; color: #94a3b8; margin: 0 0 14px; }
+    .stores-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .store-card { display: block; text-decoration: none; padding: 14px 10px; border-radius: 10px; text-align: center; color: #fff; }
+    .store-card strong { display: block; font-size: 1rem; margin-bottom: 4px; }
+    .store-card span { font-size: 0.75rem; opacity: 0.9; }
+    .bg-amazon { background: linear-gradient(135deg, #b45309, #78350f); }
+    .bg-temu { background: linear-gradient(135deg, #c2410c, #7c2d12); }
+    .bg-jumia { background: linear-gradient(135deg, #a16207, #713f12); }
+    .bg-ali { background: linear-gradient(135deg, #b91c1c, #7f1d1d); }
+  </style>
 </head>
 <body>
-
-<div class="container">
+  <div class="container">
     <header>
-        <h1>🛡️ Abona-Detected AI</h1>
-        <p>Our AI visits the website, reads its terms, and detects online scams in real time.</p>
+      <h1>🛡️ Abona-Detected AI</h1>
+      <p>Our AI visits the website, reads its terms, and detects online scams in real time.</p>
     </header>
 
-    <div class="scanner-box">
-        <input type="text" id="urlInput" placeholder="Paste suspicious link here (e.g. https://...)">
-        <button id="scanBtn" class="btn-main" onclick="analyzeLink()">🤖 Analyze Website with AI</button>
-
-        <div id="resultBox" class="result-box">
-            <div class="score-header">
-                <span id="scoreTitle" class="score-title"></span>
-                <span id="scoreBadge" class="score-badge"></span>
-            </div>
-
-            <div class="info-grid">
-                <div class="info-row">
-                    <span class="info-label">📌 WEBSITE TYPE:</span>
-                    <span id="siteType"></span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">📅 DOMAIN AGE / CREATION DATE:</span>
-                    <span id="siteDate"></span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">📜 TERMS & DELIVERY POLICY:</span>
-                    <span id="siteTerms"></span>
-                </div>
-            </div>
-
-            <ul id="reasonsList" class="reasons"></ul>
-            <div id="adviceBox" class="advice"></div>
-            <button class="btn-share" onclick="shareWhatsApp()">📲 Warn Friends on WhatsApp</button>
-        </div>
+    <div class="search-box">
+      <input type="text" id="urlInput" placeholder="Paste website link (e.g. https://...)" />
+      <button id="scanBtn" onclick="analyzeSite()">🤖 Analyze Website with AI</button>
+      <div id="errorBox" class="error-box"></div>
     </div>
 
-    <div class="affiliate-section">
-        <h2>✅ Verified Official Stores</h2>
-        <p>Avoid fake cloned websites! Shop safely directly on official trusted platforms:</p>
-        
-        <div class="grid-shops">
-            <a href="https://amazon.com" target="_blank" class="shop-card amazon">
-                Amazon
-                <span>Worldwide Delivery ↗</span>
-            </a>
-            <a href="https://temu.com" target="_blank" class="shop-card temu">
-                Temu
-                <span>Official Deals ↗</span>
-            </a>
-            <a href="https://jforce.jumia.com.ng/s/xgj9YC0" target="_blank" class="shop-card jumia">
-                Jumia
-                <span>Delivers in Africa Only (Not Europe) ↗</span>
-            </a>
-            <a href="https://aliexpress.com" target="_blank" class="shop-card aliexpress">
-                AliExpress
-                <span>Buyer Protection ↗</span>
-            </a>
-        </div>
+    <!-- ENCART PUB ADSTERRA -->
+    <div id="adOverlay" class="ad-container">
+      <div class="ad-label">⏳ Sponsored Ad — Supporting Free AI Scans</div>
+      <div class="ad-slot">
+        <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/6d97facabc73c725f02bb160a036ba7a"></script>
+        <div id="container-6d97facabc73c725f02bb160a036ba7a"></div>
+      </div>
     </div>
 
-    <footer>
-        © 2026 Abona-Detected AI — Anti-Scam Protection
-    </footer>
-</div>
+    <!-- CARTE DES RESULTATS -->
+    <div id="resultCard" class="result-card">
+      <div class="result-header">
+        <div id="riskLevel" class="risk-badge"></div>
+        <div id="trustScore" class="trust-badge"></div>
+      </div>
 
-<script>
-let lastVerdict = "";
-let lastTestedUrl = "";
+      <div class="info-block">
+        <div class="info-label">📌 Website Type</div>
+        <div id="siteType" class="info-text"></div>
+      </div>
 
-async function analyzeLink() {
-    const rawUrl = document.getElementById('urlInput').value.trim();
-    const resultBox = document.getElementById('resultBox');
-    const scanBtn = document.getElementById('scanBtn');
+      <div class="info-block">
+        <div class="info-label">📅 Domain Age / Creation Date</div>
+        <div id="creationDate" class="info-text"></div>
+      </div>
 
-    if (!rawUrl) {
-        alert("Please paste a link to analyze.");
-        return;
-    }
+      <div class="info-block">
+        <div class="info-label">📜 Terms & Delivery Policy</div>
+        <div id="termsDelivery" class="info-text"></div>
+      </div>
 
-    lastTestedUrl = rawUrl;
-    scanBtn.disabled = true;
-    scanBtn.innerText = "🤖 AI is visiting site & reading terms...";
-    resultBox.style.display = 'none';
+      <ul id="analysisList"></ul>
 
-    try {
-        const response = await fetch('/api/scan', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ url: rawUrl })
+      <div class="info-block">
+        <div class="info-label">💡 Final Advice</div>
+        <div id="finalAdvice" class="info-text"></div>
+      </div>
+
+      <a id="whatsappShare" class="whatsapp-btn" target="_blank" rel="noopener">📲 Share on WhatsApp</a>
+    </div>
+
+    <!-- BOUTIQUES VERIFIEES -->
+    <div class="stores-section">
+      <div class="stores-title">✅ Verified Official Stores</div>
+      <p class="stores-sub">Avoid fake cloned websites! Shop safely directly on official trusted platforms:</p>
+      <div class="stores-grid">
+        <a href="https://amazon.com" target="_blank" rel="noopener" class="store-card bg-amazon">
+          <strong>Amazon</strong>
+          <span>Worldwide Delivery ↗</span>
+        </a>
+        <a href="https://temu.com" target="_blank" rel="noopener" class="store-card bg-temu">
+          <strong>Temu</strong>
+          <span>Official Deals ↗</span>
+        </a>
+        <a href="https://jumia.com.ng" target="_blank" rel="noopener" class="store-card bg-jumia">
+          <strong>Jumia</strong>
+          <span>Delivers in Africa Only ↗</span>
+        </a>
+        <a href="https://aliexpress.com" target="_blank" rel="noopener" class="store-card bg-ali">
+          <strong>AliExpress</strong>
+          <span>Buyer Protection ↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function analyzeSite() {
+      const url = document.getElementById('urlInput').value.trim();
+      const btn = document.getElementById('scanBtn');
+      const errorBox = document.getElementById('errorBox');
+      const resultCard = document.getElementById('resultCard');
+      const adOverlay = document.getElementById('adOverlay');
+
+      if (!url) return;
+
+      btn.disabled = true;
+      btn.textContent = '⏳ Scanning website...';
+      errorBox.style.display = 'none';
+      resultCard.style.display = 'none';
+      adOverlay.style.display = 'block';
+
+      try {
+        const res = await fetch('/api/scan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url })
         });
+        const data = await res.json();
 
-        const data = await response.json();
-
-        if (!response.ok) {
-            alert(data.error || "Error analyzing link.");
-            scanBtn.disabled = false;
-            scanBtn.innerText = "🤖 Analyze Website with AI";
-            return;
+        if (!res.ok) {
+          throw new Error(data.error || 'Server error');
         }
 
-        const scoreTitle = document.getElementById('scoreTitle');
-        const scoreBadge = document.getElementById('scoreBadge');
+        const score = Number(data.trust_score) || 0;
+        const isSafe = score >= 70;
+        const isWarning = score >= 40 && score < 70;
+        const appUrl = window.location.origin;
 
-        if (data.risk_level === 'DANGER') {
-            resultBox.style.borderLeftColor = 'var(--danger)';
-            scoreTitle.style.color = 'var(--danger)';
-            scoreTitle.innerText = "🛑 DANGER: Scam Detected";
-        } else if (data.risk_level === 'CAUTION') {
-            resultBox.style.borderLeftColor = 'var(--warning)';
-            scoreTitle.style.color = 'var(--warning)';
-            scoreTitle.innerText = "⚠️ CAUTION: Suspicious Site";
-        } else {
-            resultBox.style.borderLeftColor = 'var(--success)';
-            scoreTitle.style.color = 'var(--success)';
-            scoreTitle.innerText = "✅ Likely Safe Website";
-        }
+        resultCard.style.borderLeftColor = isSafe ? '#22c55e' : (isWarning ? '#f59e0b' : '#ef4444');
+        const riskEl = document.getElementById('riskLevel');
+        riskEl.style.color = isSafe ? '#4ade80' : (isWarning ? '#fbbf24' : '#f87171');
+        riskEl.textContent = `${isSafe ? '✅' : '🛑'} ${data.risk_level}`;
 
-        scoreBadge.innerText = `Trust: ${data.trust_score}/100`;
-        document.getElementById('siteType').innerText = data.site_type;
-        document.getElementById('siteDate').innerText = data.creation_date;
-        document.getElementById('siteTerms').innerText = data.terms_and_delivery;
-        document.getElementById('adviceBox').innerText = "💡 Advice: " + data.final_advice;
+        document.getElementById('trustScore').textContent = `Trust: ${score}/100`;
+        document.getElementById('siteType').textContent = data.site_type;
+        document.getElementById('creationDate').textContent = data.creation_date;
+        document.getElementById('termsDelivery').textContent = data.terms_and_delivery;
+        document.getElementById('finalAdvice').textContent = data.final_advice;
 
-        const reasonsList = document.getElementById('reasonsList');
-        reasonsList.innerHTML = '';
+        const list = document.getElementById('analysisList');
+        list.innerHTML = '';
         (data.detailed_analysis || []).forEach(point => {
-            const li = document.createElement('li');
-            li.innerText = point;
-            reasonsList.appendChild(li);
+          const li = document.createElement('li');
+          li.textContent = point;
+          list.appendChild(li);
         });
 
-        lastVerdict = `${scoreTitle.innerText} (${data.site_type})`;
-        resultBox.style.display = 'block';
+        const waBtn = document.getElementById('whatsappShare');
+        let shareMessage = "";
+        if (isSafe) {
+          waBtn.textContent = "📲 Share Result & Invite Friends on WhatsApp";
+          shareMessage = `✅ *Site Verified Safe!* I checked *${url}* on *Abona-Detected AI* (Trust Score: ${score}/100).\n\n🛡️ Test any suspicious link for free before buying or investing 👉 ${appUrl}`;
+        } else {
+          waBtn.textContent = "🚨 Warn Friends & Share Tool on WhatsApp";
+          shareMessage = `🛑 *SCAM ALERT!* Do NOT trust *${url}*! Analyzed by *Abona-Detected AI* (Trust Score: ${score}/100).\n\n🛡️ Protect yourself! Check any website link before clicking 👉 ${appUrl}`;
+        }
 
-    } catch (err) {
-        alert("Connection error. Check your internet and try again.");
-    } finally {
-        scanBtn.disabled = false;
-        scanBtn.innerText = "🤖 Analyze Website with AI";
-    }
-}
+        const waBase = ["https://", "wa.", "me/?text="].join("");
+        waBtn.href = waBase + encodeURIComponent(shareMessage);
 
-function shareWhatsApp() {
-    const appUrl = window.location.href;
-    const text = "🛡️ AI Scan of *" + lastTestedUrl + "* on Abona-Detected:\n" + lastVerdict + "\n\nCheck links before buying here 👉 " + appUrl;
-    window.open("https://whatsapp.com" + encodeURIComponent(text), '_blank');
-}
-</script>
-
-</body>
-</html>
+        resultCard.style.display = 'block';
+      } catch (err) {
+        errorBox.textContent = err.message;
