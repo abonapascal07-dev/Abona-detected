@@ -221,3 +221,25 @@
         reasonsList.appendChild(li);
       });
 
+      lastVerdict = `${scoreTitle.innerText} (${data.site_type})`;
+      resultBox.style.display = 'block';
+      adBox.style.display = 'none';
+
+    } catch (err) {
+      alert("Connection error. Check your internet and try again.");
+      adBox.style.display = 'none';
+    } finally {
+      scanBtn.disabled = false;
+      scanBtn.innerText = "🤖 Analyze Website with AI";
+    }
+  }
+
+  function shareWhatsApp() {
+    const appUrl = window.location.href;
+    const text = "🛡️ AI Scan of *" + lastTestedUrl + "* on Abona-Detected:\n" + lastVerdict + "\n\nCheck links before buying here 👉 " + appUrl;
+    window.open("https://wa.me/?text=" + encodeURIComponent(text), '_blank');
+  }
+</script>
+
+</body>
+</html>
