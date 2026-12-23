@@ -78,8 +78,8 @@ export default async function handler(req, res) {
       risk_level: "SAFE",
       trust_score: 99,
       site_type: "Verified Official Platform / Financial Institution",
-      creation_date: "Established & verified official domain",
-      terms_and_delivery: "Official security, legal, and service policies verified on trusted domain.",
+      creation_date: "On our trusted domain list (age not checked)",
+      terms_and_delivery: "Not checked: this domain is on our trusted list.",
       detailed_analysis: [
         `${domain} is a verified official domain.`,
         "Always double-check the exact spelling in the address bar before entering passwords, PINs, or OTPs."
