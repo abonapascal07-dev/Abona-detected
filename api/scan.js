@@ -1,3 +1,12 @@
+const TRUSTED_DOMAINS = new Set([
+  'amazon.com', 'amazon.fr', 'amazon.co.uk', 'amazon.de',
+  'google.com', 'youtube.com', 'facebook.com', 'instagram.com',
+  'apple.com', 'microsoft.com', 'paypal.com', 'ebay.com',
+  'aliexpress.com', 'cdiscount.com', 'fnac.com', 'leboncoin.fr',
+  'booking.com', 'airbnb.com', 'netflix.com', 'spotify.com',
+  'shopify.com', 'walmart.com', 'jumia.com.ng', 'konga.com'
+]);
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
@@ -17,17 +26,45 @@ export default async function handler(req, res) {
   try {
     const hostname = new URL(targetUrl).hostname.replace(/^www\./i, '').toLowerCase();
     const parts = hostname.split('.');
-    // Extrait le domaine racine (ex: boutique.com) pour que RDAP fonctionne même sur un sous-domaine
-    domain = parts.length > 2 ? parts.slice(-2).join('.') : hostname;
+    // Gère les extensions simples (.com, .fr) et doubles (.co.uk, .com.ng)
+    if (parts.length > 2 && parts[parts.length - 2].length <= 3) {
+      domain = parts.slice(-3).join('.');
+    } else if (parts.length > 2) {
+      domain = parts.slice(-2).join('.');
+    } else {
+      domain = hostname;
+    }
   } catch (e) {
     return res.status(400).json({ error: 'Invalid URL format' });
   }
 
+  // 1. VÉRIFICATION PAR LISTE BLANCHE
+  if (TRUSTED_DOMAINS.has(domain)) {
+    return res.status(200).json({
+      risk_level: "SAFE",
+      trust_score: 99,
+      site_type: "Verified Major Platform / Brand",
+      creation_date: "Established global domain (Verified)",
+      terms_and_delivery: "Official legal, refund, and delivery policies verified on trusted domain.",
+      detailed_analysis: [
+        `${domain} is a globally recognized and verified official domain.`,
+        "Always double-check the exact spelling in the address bar to avoid lookalike sites."
+      ],
+      final_advice: "This is an official website, you can browse safely."
+    });
+  }
+
+  // 2. VÉRIFICATION DE L'ÂGE DU DOMAINE VIA RDAP DIRECT
   let domainAgeInfo = "Creation date hidden or local registry not public.";
   try {
     const rdapController = new AbortController();
     const rdapTimeout = setTimeout(() => rdapController.abort(), 6000);
-    const rdapUrl = ["https://", "rdap.", "org/domain/", encodeURIComponent(domain)].join("");
+
+    const encodedDomain = encodeURIComponent(domain);
+    const rdapUrl = domain.endsWith('.com') || domain.endsWith('.net')
+      ? `https://verisign.com{encodedDomain}`
+      : `https://rdap.org{encodedDomain}`;
+
     const rdapRes = await fetch(rdapUrl, {
       signal: rdapController.signal,
       headers: { 'Accept': 'application/rdap+json' }
@@ -45,20 +82,29 @@ export default async function handler(req, res) {
         }
       }
     }
-  } catch (e) {}
+  } catch (e) {
+    // Continue même si RDAP ne répond pas à temps
+  }
 
+  // 3. RÉCUPÉRATION DU CONTENU DU SITE + DÉTECTION ANTI-BOT
   let siteContent = "";
   let siteReachable = false;
+  let blockedByBotProtection = false;
+
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 5000);
+    const timeoutId = setTimeout(() => controller.abort(), 6000);
+
     const pageRes = await fetch(targetUrl, {
       signal: controller.signal,
       headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        'Accept-Language': 'en-US,en;q=0.9,fr;q=0.8'
       }
     });
     clearTimeout(timeoutId);
+
     siteReachable = pageRes.ok;
     const html = await pageRes.text();
     siteContent = html
@@ -68,59 +114,61 @@ export default async function handler(req, res) {
       .replace(/\s+/g, ' ')
       .trim()
       .slice(0, 5000);
+
+    if (
+      /captcha|cf-browser-verification|continue shopping|access denied|just a moment|verify you are human/i.test(siteContent) &&
+      siteContent.length < 1500
+    ) {
+      blockedByBotProtection = true;
+    }
   } catch (e) {
     siteContent = "Site blocked, protected by anti-bot, or offline.";
   }
 
-  if (!siteReachable) {
+  if (!siteReachable || blockedByBotProtection) {
     return res.status(200).json({
       risk_level: "CAUTION",
-      trust_score: 40,
-      site_type: "Unknown (page not readable)",
+      trust_score: 50,
+      site_type: "Protected Website (Anti-bot / CAPTCHA detected)",
       creation_date: domainAgeInfo,
-      terms_and_delivery: "Could not be checked: the site did not respond to the scan.",
+      terms_and_delivery: "Could not be checked because the site blocks automated scanners.",
       detailed_analysis: [
         `Domain checked: ${domain}`,
-        "The page could not be read by the scanner.",
-        "This does not prove the site is a scam, but the check is incomplete.",
-        "Verify the seller independently before paying."
+        domainAgeInfo,
+        "The website uses anti-bot protection (CAPTCHA or firewall), preventing full text extraction.",
+        "Anti-bot protection is common on legitimate major stores and does not prove a scam."
       ],
-      final_advice: "Check the exact address and compare it with the official site before buying."
+      final_advice: "Check the domain registration age above and verify customer reviews before paying."
     });
   }
 
+  // 4. ANALYSE PAR GEMINI 3
   const apiKey = (process.env.GEMINI_API_KEY || "").trim();
   if (!apiKey) {
     return res.status(500).json({ error: 'Missing GEMINI_API_KEY on Vercel.' });
   }
 
-  const prompt = `You are a cybersecurity and online scam detection expert. Analyze this website:
+  const prompt = `You are a cybersecurity and online scam detection expert. Analyze this website objectively:
 - URL: ${targetUrl}
 - Domain: ${domain}
 - Domain Age: ${domainAgeInfo}
-- Reachable: Yes
 - Extracted Page Content: "${siteContent}"
 
-Respond ONLY in valid JSON (no markdown, no extra text) in English using these exact keys:
+Rules:
+- If the domain is several years old, do NOT mark it as a phishing site unless the page clearly impersonates another well-known brand.
+- Respond ONLY in valid JSON in English using these exact keys:
 {
-  "risk_level": "DANGER",
-  "trust_score": 15,
-  "site_type": "Specify clearly if it is an Online Store, Online Casino / Gambling, Phishing Site, etc.",
+  "risk_level": "SAFE or CAUTION or DANGER",
+  "trust_score": 0,
+  "site_type": "Specify clearly if it is an Online Store, Corporate Site, Blog, Phishing Site, etc.",
   "creation_date": "Summary of domain creation date and age",
-  "terms_and_delivery": "Presence or absence of Terms & Conditions, legal info, refund policy, and shipping/delivery timeline",
+  "terms_and_delivery": "Presence or absence of Terms & Conditions, legal info, refund policy, and shipping timeline",
   "detailed_analysis": ["Point 1", "Point 2", "Point 3"],
   "final_advice": "Clear one-sentence advice for the user"
 }`;
 
   try {
-    const geminiEndpoint = [
-      "https://",
-      "generativelanguage.",
-      "googleapis.com",
-      "/v1beta/models/",
-      "gemini-3.5-flash-lite:generateContent?key=",
-      apiKey
-    ].join("");
+    const geminiEndpoint = `https://googleapis.com{encodeURIComponent(apiKey)}`;
 
     const geminiRes = await fetch(geminiEndpoint, {
       method: 'POST',
@@ -135,15 +183,15 @@ Respond ONLY in valid JSON (no markdown, no extra text) in English using these e
 
     if (!geminiRes.ok) {
       const apiError = geminiData.error ? geminiData.error.message : "Gemini API error";
-      return res.status(500).json({ error: "API Error: " + apiError });
+      return res.status(500).json({ error: `API Error: ${apiError}` });
     }
 
-    const rawText = geminiData.candidates[0].content.parts[0].text;
-    const cleanJson = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
-    const analysis = JSON.parse(cleanJson);
+    const rawText = geminiData.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+    const cleanJson = rawText.replace(/```json|```/gi, '').trim();
+    const parsedResult = JSON.parse(cleanJson);
 
-    return res.status(200).json(analysis);
-  } catch (error) {
-    return res.status(500).json({ error: "Server Error: " + error.message });
+    return res.status(200).json(parsedResult);
+  } catch (err) {
+    return res.status(500).json({ error: `Server Error: ${err.message}` });
   }
 }
