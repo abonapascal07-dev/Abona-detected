@@ -3,19 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Abona-Detected | AI Scam & Fake Store Detector</title>
+  <title>Abona-Detected | Free AI Scam & Fake Store Detector</title>
   <style>
     :root {
-      --primary: #2563eb;
-      --dark: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --danger: #ef4444;
-      --warning: #f59e0b;
-      --success: #10b981;
-      --whatsapp: #22c55e;
-      --accent: #38bdf8;
+      --primary: #2563eb; --dark: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8;
+      --danger: #ef4444; --warning: #f59e0b; --success: #10b981; --whatsapp: #22c55e; --accent: #38bdf8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--dark); color: var(--text); padding: 20px; line-height: 1.5; }
@@ -23,10 +15,6 @@
     header { text-align: center; margin-bottom: 20px; padding-top: 10px; }
     header h1 { font-size: 1.8rem; color: var(--accent); }
     header p { color: var(--muted); font-size: 0.9rem; margin-top: 5px; }
-
-    .top-bar { display: flex; justify-content: center; margin-bottom: 20px; }
-    .btn-plans-top { padding: 10px 18px; border: 1px solid var(--primary); border-radius: 20px; background: transparent; color: var(--accent); font-weight: bold; font-size: 0.95rem; cursor: pointer; }
-    .btn-plans-top:active { background: var(--primary); color: white; }
 
     .scanner-box { background: var(--card); padding: 20px; border-radius: 16px; margin-bottom: 25px; }
     input[type="text"] { width: 100%; padding: 14px; border-radius: 10px; border: 1px solid #334155; background: var(--dark); color: var(--text); font-size: 1rem; margin-bottom: 12px; }
@@ -45,26 +33,9 @@
 
     .reasons { font-size: 0.9rem; color: #cbd5e1; padding-left: 18px; margin-bottom: 15px; }
     .reasons li { margin-bottom: 6px; }
-    .advice { font-size: 0.9rem; font-weight: bold; padding: 10px; border-radius: 8px; background: rgba(255,255,255,0.05); margin-bottom: 15px; }
+    .advice { font-size: 0.9rem; font-weight: bold; padding: 10px; border-radius: 8px; background: rgba(255,255,255,0.05); margin-bottom: 8px; }
+    .disclaimer { font-size: 0.75rem; color: var(--muted); margin-bottom: 15px; text-align: center; }
     .btn-share { width: 100%; padding: 12px; border: none; border-radius: 8px; background: var(--whatsapp); color: white; font-weight: bold; cursor: pointer; font-size: 0.95rem; }
-
-    .pricing-section { display: none; background: var(--card); padding: 20px; border-radius: 16px; margin-bottom: 25px; }
-    .pricing-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .pricing-header h2 { font-size: 1.1rem; color: var(--accent); }
-    .btn-close { background: transparent; border: none; color: var(--muted); font-size: 1.4rem; cursor: pointer; line-height: 1; }
-    .pricing-section > p { font-size: 0.85rem; color: var(--muted); margin-bottom: 15px; }
-    .plan-list { display: grid; gap: 12px; }
-    .plan { background: var(--dark); border-radius: 12px; padding: 14px; }
-    .plan.featured { border: 2px solid var(--primary); }
-    .plan h3 { font-size: 1rem; color: var(--accent); }
-    .plan .price { font-size: 1.2rem; font-weight: bold; margin: 4px 0 8px; }
-    .plan .price small { font-size: 0.8rem; color: var(--muted); font-weight: normal; }
-    .plan ul { list-style: none; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 10px; }
-    .plan li { margin-bottom: 4px; padding-left: 16px; position: relative; }
-    .plan li::before { content: "✓"; position: absolute; left: 0; color: var(--accent); }
-    .btn-plan { display: block; text-align: center; padding: 10px; border-radius: 8px; background: var(--primary); color: white; text-decoration: none; font-weight: bold; font-size: 0.9rem; }
-    .btn-plan.outline { background: transparent; border: 1px solid var(--primary); }
-    .pricing-note { font-size: 0.78rem; color: var(--muted); margin-top: 12px; text-align: center; }
 
     .affiliate-section { background: var(--card); padding: 20px; border-radius: 16px; }
     .affiliate-section h2 { font-size: 1.1rem; margin-bottom: 5px; color: var(--accent); }
@@ -86,68 +57,8 @@
 <div class="container">
   <header>
     <h1>🛡️ Abona-Detected AI</h1>
-    <p>Our AI visits the website, reads its terms, and detects online scams in real time.</p>
+    <p>Free scam checker: our AI analyzes websites and warns you about online scams.</p>
   </header>
-
-  <div class="top-bar">
-    <button id="plansToggle" class="btn-plans-top" onclick="togglePlans()">💳 View Plans</button>
-  </div>
-
-  <div id="pricingSection" class="pricing-section">
-    <div class="pricing-header">
-      <h2>💳 Plans</h2>
-      <button class="btn-close" onclick="togglePlans()" aria-label="Close">×</button>
-    </div>
-    <p>Start free. Upgrade when you need more protection.</p>
-
-    <div class="plan-list">
-      <div class="plan">
-        <h3>Free</h3>
-        <div class="price">$0 <small>/ month</small></div>
-        <ul>
-          <li>5 website scans per day</li>
-          <li>Full scan result</li>
-          <li>No alerts</li>
-        </ul>
-        <a href="#" class="btn-plan outline">Get started</a>
-      </div>
-
-      <div class="plan">
-        <h3>Standard</h3>
-        <div class="price">$9.90 <small>/ month</small></div>
-        <ul>
-          <li>Unlimited scans</li>
-          <li>Scan history</li>
-          <li>For individual users</li>
-        </ul>
-        <a href="https://flutterwave.com/pay/wra6occnb6m5" class="btn-plan" target="_blank" rel="noopener">Choose Standard</a>
-      </div>
-
-      <div class="plan featured">
-        <h3>Pro</h3>
-        <div class="price">$199 <small>/ month</small></div>
-        <ul>
-          <li>Verify your own store</li>
-          <li>Alert when a lookalike domain appears</li>
-          <li>Downloadable reports</li>
-        </ul>
-        <a href="mailto:abonapascal07@gmail.com?subject=Abona-Detected%20Pro%20waitlist" class="btn-plan">Join waitlist</a>
-      </div>
-
-      <div class="plan">
-        <h3>Enterprise</h3>
-        <div class="price">$599 <small>/ month</small></div>
-        <ul>
-          <li>Large-scale clone monitoring</li>
-          <li>API access</li>
-          <li>Dedicated account manager</li>
-        </ul>
-        <a href="mailto:abonapascal07@gmail.com?subject=Abona-Detected%20Enterprise" class="btn-plan outline">Contact us</a>
-      </div>
-    </div>
-
-    <p class="pricing-note">Payments via Flutterwave. Prices in USD. Pro and Enterprise features are coming soon. Standard access is activated after payment.</p>
-  </div>
 
   <div class="scanner-box">
     <input type="text" id="urlInput" placeholder="Paste suspicious link here (e.g. https://...)" />
@@ -176,10 +87,11 @@
 
       <ul id="reasonsList" class="reasons"></ul>
       <div id="adviceBox" class="advice"></div>
+      <p class="disclaimer">AI estimate, always verify before paying.</p>
       <button id="shareBtn" class="btn-share" onclick="shareWhatsApp()">📲 Warn Friends & Share Tool on WhatsApp</button>
     </div>
   </div>
- 
+
   <div class="affiliate-section">
     <h2>✅ Verified Official Stores</h2>
     <p>Avoid fake cloned websites! Shop safely directly on official trusted platforms:</p>
@@ -203,7 +115,7 @@
       </a>
     </div>
 
-    <p style="font-size: 0.75rem; color: #94a3b8; margin-top: 12px; margin-bottom: 0; text-align: center;">
+    <p style="font-size: 0.75rem; margin-top: 12px; margin-bottom: 0; text-align: center;">
       Disclosure: As an affiliate partner, we may earn a small commission from qualifying purchases at no extra cost to you.
     </p>
   </div>
@@ -218,16 +130,6 @@
   document.getElementById('shopTemu').href = ["https://", "temu.", "to/k/ed6d0f3oif1"].join("");
   document.getElementById('shopJumia').href = ["https://", "jforce.jumia.", "com.ng/s/xgj9YC0"].join("");
   document.getElementById('shopAli').href = ["https://", "s.click.aliexpress.", "com/e/_c3dj8w7g"].join("");
-  
-
-  function togglePlans() {
-    const section = document.getElementById('pricingSection');
-    const btn = document.getElementById('plansToggle');
-    const isOpen = section.style.display === 'block';
-    section.style.display = isOpen ? 'none' : 'block';
-    btn.innerText = isOpen ? "💳 View Plans" : "✖ Hide Plans";
-    if (!isOpen) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
 
   let lastVerdict = "";
   let lastTestedUrl = "";
@@ -244,7 +146,7 @@
 
     lastTestedUrl = rawUrl;
     scanBtn.disabled = true;
-    scanBtn.innerText = "🤖 AI is visiting site & reading terms...";
+    scanBtn.innerText = "🤖 AI is analyzing the site...";
     resultBox.style.display = 'none';
 
     try {
