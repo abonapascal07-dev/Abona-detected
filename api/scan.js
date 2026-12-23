@@ -15,7 +15,10 @@ export default async function handler(req, res) {
 
   let domain = '';
   try {
-    domain = new URL(targetUrl).hostname.replace(/^www\./, '');
+    const hostname = new URL(targetUrl).hostname.replace(/^www\./i, '').toLowerCase();
+    const parts = hostname.split('.');
+    // Extrait le domaine racine (ex: boutique.com) pour que RDAP fonctionne même sur un sous-domaine
+    domain = parts.length > 2 ? parts.slice(-2).join('.') : hostname;
   } catch (e) {
     return res.status(400).json({ error: 'Invalid URL format' });
   }
@@ -23,9 +26,12 @@ export default async function handler(req, res) {
   let domainAgeInfo = "Creation date hidden or local registry not public.";
   try {
     const rdapController = new AbortController();
-    const rdapTimeout = setTimeout(() => rdapController.abort(), 3000);
+    const rdapTimeout = setTimeout(() => rdapController.abort(), 6000);
     const rdapUrl = ["https://", "rdap.", "org/domain/", encodeURIComponent(domain)].join("");
-    const rdapRes = await fetch(rdapUrl, { signal: rdapController.signal });
+    const rdapRes = await fetch(rdapUrl, {
+      signal: rdapController.signal,
+      headers: { 'Accept': 'application/rdap+json' }
+    });
     clearTimeout(rdapTimeout);
 
     if (rdapRes.ok) {
@@ -33,8 +39,10 @@ export default async function handler(req, res) {
       const regEvent = rdapData.events && rdapData.events.find(e => e.eventAction === 'registration');
       if (regEvent && regEvent.eventDate) {
         const createdDate = new Date(regEvent.eventDate);
-        const ageInDays = Math.floor((new Date() - createdDate) / (1000 * 60 * 60 * 24));
-        domainAgeInfo = `Registered on ${createdDate.toLocaleDateString('en-US')} (${ageInDays} days ago).`;
+        if (!isNaN(createdDate.getTime())) {
+          const ageInDays = Math.floor((new Date() - createdDate) / (1000 * 60 * 60 * 24));
+          domainAgeInfo = `Registered on ${createdDate.toLocaleDateString('en-US')} (${ageInDays} days ago).`;
+        }
       }
     }
   } catch (e) {}
@@ -43,7 +51,7 @@ export default async function handler(req, res) {
   let siteReachable = false;
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 4000);
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
     const pageRes = await fetch(targetUrl, {
       signal: controller.signal,
       headers: {
@@ -72,6 +80,7 @@ export default async function handler(req, res) {
       creation_date: domainAgeInfo,
       terms_and_delivery: "Could not be checked: the site did not respond to the scan.",
       detailed_analysis: [
+        `Domain checked: ${domain}`,
         "The page could not be read by the scanner.",
         "This does not prove the site is a scam, but the check is incomplete.",
         "Verify the seller independently before paying."
