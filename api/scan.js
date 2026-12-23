@@ -26,7 +26,6 @@ export default async function handler(req, res) {
   try {
     const hostname = new URL(targetUrl).hostname.replace(/^www\./i, '').toLowerCase();
     const parts = hostname.split('.');
-    // Gère les extensions simples (.com, .fr) et doubles (.co.uk, .com.ng)
     if (parts.length > 2 && parts[parts.length - 2].length <= 3) {
       domain = parts.slice(-3).join('.');
     } else if (parts.length > 2) {
@@ -54,7 +53,25 @@ export default async function handler(req, res) {
     });
   }
 
-  // 2. VÉRIFICATION DE L'ÂGE DU DOMAINE VIA RDAP DIRECT
+  // 2. DÉTECTION D'IMITATION DE MARQUE (TYPOSQUATTING)
+  const suspiciousBrandPattern = /(amaz[0o]n|paypa[1l]|g[0o]{2}gle|app[1l]e|micr[0o]s[0o]ft|netf[1l]ix).*(security|update|login|verify|account|support|billing)/i;
+  if (suspiciousBrandPattern.test(domain) && !TRUSTED_DOMAINS.has(domain)) {
+    return res.status(200).json({
+      risk_level: "DANGER",
+      trust_score: 5,
+      site_type: "Phishing / Brand Impersonation (Typosquatting)",
+      creation_date: "Suspicious lookalike domain",
+      terms_and_delivery: "Blocked due to high phishing risk.",
+      detailed_analysis: [
+        `The domain '${domain}' imitates a well-known brand name.`,
+        "Official companies do not use hyphenated security or login domains like this.",
+        "High probability of credential theft or financial scam."
+      ],
+      final_advice: "Do NOT open this link or enter any personal information."
+    });
+  }
+
+  // 3. VÉRIFICATION DE L'ÂGE DU DOMAINE VIA RDAP DIRECT
   let domainAgeInfo = "Creation date hidden or local registry not public.";
   try {
     const rdapController = new AbortController();
@@ -62,8 +79,8 @@ export default async function handler(req, res) {
 
     const encodedDomain = encodeURIComponent(domain);
     const rdapUrl = domain.endsWith('.com') || domain.endsWith('.net')
-      ? `https://verisign.com{encodedDomain}`
-      : `https://rdap.org{encodedDomain}`;
+      ? ["https://", "rdap.", "https://verisign.com", encodedDomain].join("")
+      : ["https://", "rdap.", "org/domain/", encodedDomain].join("");
 
     const rdapRes = await fetch(rdapUrl, {
       signal: rdapController.signal,
@@ -82,14 +99,13 @@ export default async function handler(req, res) {
         }
       }
     }
-  } catch (e) {
-    // Continue même si RDAP ne répond pas à temps
-  }
+  } catch (e) {}
 
-  // 3. RÉCUPÉRATION DU CONTENU DU SITE + DÉTECTION ANTI-BOT
+  // 4. RÉCUPÉRATION DU CONTENU DU SITE + DÉTECTION ANTI-BOT / HORS LIGNE
   let siteContent = "";
   let siteReachable = false;
   let blockedByBotProtection = false;
+  let networkError = false;
 
   try {
     const controller = new AbortController();
@@ -122,9 +138,27 @@ export default async function handler(req, res) {
       blockedByBotProtection = true;
     }
   } catch (e) {
-    siteContent = "Site blocked, protected by anti-bot, or offline.";
+    networkError = true;
   }
 
+  // Si le domaine n'existe pas ou ne répond pas du tout
+  if (networkError) {
+    return res.status(200).json({
+      risk_level: "DANGER",
+      trust_score: 10,
+      site_type: "Unreachable / Non-existent Domain",
+      creation_date: domainAgeInfo,
+      terms_and_delivery: "Website does not exist or server is offline.",
+      detailed_analysis: [
+        `Domain checked: ${domain}`,
+        "The domain could not be reached (DNS error or server offline).",
+        "Never trust links pointing to dead or unregistered domains."
+      ],
+      final_advice: "Do not proceed: this website is offline or does not exist."
+    });
+  }
+
+  // Si le site existe mais bloque le scanner avec un CAPTCHA / Cloudflare
   if (!siteReachable || blockedByBotProtection) {
     return res.status(200).json({
       risk_level: "CAUTION",
@@ -142,7 +176,7 @@ export default async function handler(req, res) {
     });
   }
 
-  // 4. ANALYSE PAR GEMINI 3
+  // 5. ANALYSE PAR GEMINI 3
   const apiKey = (process.env.GEMINI_API_KEY || "").trim();
   if (!apiKey) {
     return res.status(500).json({ error: 'Missing GEMINI_API_KEY on Vercel.' });
@@ -168,7 +202,14 @@ Rules:
 }`;
 
   try {
-    const geminiEndpoint = `https://googleapis.com{encodeURIComponent(apiKey)}`;
+    const geminiEndpoint = [
+      "https://",
+      "generativelanguage.",
+      "googleapis.com",
+      "/v1beta/models/",
+      "gemini-3.5-flash-lite:generateContent?key=",
+      encodeURIComponent(apiKey)
+    ].join("");
 
     const geminiRes = await fetch(geminiEndpoint, {
       method: 'POST',
