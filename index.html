@@ -1,1 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abona-Detected | Free AI Scam & Fake Store Detector</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --ink:#101a3a; --blue:#1f3fbf; --accent:#1f3fbf; --bg:#eef1fa; --card:#fff; --muted:#566086;
+            --lime:#d4f55c; --danger:#c92a2a; --warning:#a85b00; --success:#087f5b; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:Figtree, system-ui, sans-serif; }
+    body { background:var(--bg); color:var(--ink); padding:14px; line-height:1.5; }
+    .container { max-width:500px; margin:0 auto; }
+    header { background:var(--blue); color:#fff; border-radius:28px 28px 0 0; padding:30px 22px 10px; }
+    header h1 { font-family:'Bricolage Grotesque', system-ui, sans-serif; font-size:1.7rem; line-height:1.1; }
+    header p { margin-top:10px; color:#dbe2ff; }
+    .scanner-box { background:var(--card); padding:18px; border-radius:20px; margin-bottom:16px; }
+    header + .scanner-box { background:var(--blue); border-radius:0 0 28px 28px; padding:14px 22px 24px; }
+    input[type="text"] { width:100%; padding:16px; border:2px solid transparent; border-radius:14px; background:#fff; color:var(--ink); font-size:1rem; margin-bottom:10px; }
+    input[type="text"]:focus { outline:none; border-color:var(--lime); }
+    .btn-main { width:100%; padding:15px; border:0; border-radius:14px; background:var(--ink); color:#fff; font-size:1rem; font-weight:700; cursor:pointer; }
+    header + .scanner-box .btn-main { background:var(--lime); color:var(--ink); }
+    button:focus-visible, a:focus-visible { outline:3px solid #f59f00; outline-offset:2px; }
+    .btn-main:disabled { opacity:.65; cursor:wait; }
+    .result-box { display:none; margin-top:18px; padding:16px; border-radius:16px; background:#fff; border-left:8px solid var(--danger); }
+    .score-header { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; }
+    .score-title { font-family:'Bricolage Grotesque', system-ui, sans-serif; font-size:1.3rem; line-height:1.2; }
+    .score-badge { flex:none; padding:8px 12px; border-radius:12px; background:var(--bg); font-weight:700; font-size:.85rem; }
+    .info-grid { font-size:.9rem; margin-bottom:12px; }
+    .info-row { padding:9px 0; border-bottom:1px solid #e1e5f2; }
+    .info-label { display:block; color:var(--muted); font-weight:700; font-size:.75rem; }
+    .reasons { padding-left:18px; margin-bottom:14px; font-size:.92rem; }
+    .reasons li { margin-bottom:6px; }
+    .advice { padding:12px; border-radius:12px; background:var(--bg); font-weight:600; margin-bottom:8px; }
+    .disclaimer { font-size:.75rem; color:var(--muted); text-align:center; margin-bottom:12px; }
+    .btn-share { width:100%; padding:13px; border:0; border-radius:12px; background:var(--success); color:#fff; font-weight:700; font-size:.95rem; }
+    .affiliate-section { background:var(--card); padding:20px; border-radius:20px; }
+    .affiliate-section h2 { font-family:'Bricolage Grotesque', system-ui, sans-serif; font-size:1.25rem; }
+    .affiliate-section p { font-size:.85rem; color:var(--muted); margin:6px 0 14px; }
+    .grid-shops { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .shop-card { display:flex; flex-direction:column; justify-content:flex-end; min-height:96px; padding:14px; border-radius:16px; text-decoration:none; font-size:1.15rem; font-weight:700; color:var(--ink); }
+    .shop-card span { font-size:.72rem; font-weight:600; line-height:1.3; margin-top:4px; }
+    .amazon { background:#ffe3a8; } .temu { background:#ffd0b0; } .jumia { background:#fff1a6; } .aliexpress { background:#ffcaca; }
+    footer { text-align:center; margin:24px 0 8px; font-size:.8rem; color:var(--muted); }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>🛡️ Abona-Detected AI</h1>
+    <p>Free scam checker: our AI analyzes websites and warns you about online scams.</p>
+  </header>
+
+  <div class="scanner-box">
+    <input type="text" id="urlInput" placeholder="Paste suspicious link here (e.g. https://...)" />
+    <button id="scanBtn" class="btn-main" onclick="analyzeLink()">🤖 Analyze Website with AI</button>
+
+    <div id="resultBox" class="result-box">
+      <div class="score-header">
+        <span id="scoreTitle" class="score-title"></span>
+        <span id="scoreBadge" class="score-badge"></span>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-row">
+          <span class="info-label">📌 WEBSITE TYPE:</span>
+          <span id="siteType"></span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">📅 DOMAIN AGE / CREATION DATE:</span>
+          <span id="siteDate"></span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">📜 TERMS & DELIVERY POLICY:</span>
+          <span id="siteTerms"></span>
+        </div>
+      </div>
+
+      <ul id="reasonsList" class="reasons"></ul>
+      <div id="adviceBox" class="advice"></div>
+      <p class="disclaimer">AI estimate, always verify before paying.</p>
+      <button id="shareBtn" class="btn-share" onclick="shareWhatsApp()">📲 Warn Friends & Share Tool on WhatsApp</button>
+    </div>
+  </div>
+
+  <div class="scanner-box">
+    <button class="btn-main" onclick="openOrders()">📦 My Orders</button>
+    <div id="ordersList" style="margin-top:10px; font-size:0.85rem;"></div>
+  </div>
+
+  <div class="affiliate-section">
+    <h2>✅ Verified Official Stores</h2>
+    <p>Avoid fake cloned websites! Shop safely directly on official trusted platforms:</p>
+
+    <div class="grid-shops">
+      <a id="shopAmazon" href="#" target="_blank" rel="nofollow sponsored noopener" class="shop-card amazon">
+        Amazon
+        <span>Worldwide Delivery ↗</span>
+      </a>
+      <a id="shopTemu" href="#" target="_blank" rel="nofollow sponsored noopener" class="shop-card temu">
+        Temu
+        <span>Official Deals ↗</span>
+      </a>
+      <a id="shopJumia" href="#" target="_blank" rel="nofollow sponsored noopener" class="shop-card jumia">
+        Jumia
+        <span>Delivers in Africa Only (Not Europe) ↗</span>
+      </a>
+      <a id="shopAli" href="#" target="_blank" rel="nofollow sponsored noopener" class="shop-card aliexpress">
+        AliExpress
+        <span>Buyer Protection ↗</span>
+      </a>
+    </div>
+
+    <p style="font-size: 0.75rem; margin-top: 12px; margin-bottom: 0; text-align: center;">
+      Disclosure: As an affiliate partner, we may earn a small commission from qualifying purchases at no extra cost to you. As an Amazon Associate I earn from qualifying purchases.
+    </p>
+  </div>
+
+  <footer>
+    © 2026 Abona-Detected AI — Anti-Scam Protection
+  </footer>
+</div>
+
+<script>
+  document.getElementById('shopAmazon').href = ["https://", "www.amazon.", "com/?tag=abonadetected-20"].join("");
+  document.getElementById('shopTemu').href = ["https://", "temu.", "to/k/ed6d0f3oif1"].join("");
+  document.getElementById('shopJumia').href = ["https://", "jforce.jumia.", "com.ng/s/xgj9YC0"].join("");
+  document.getElementById('shopAli').href = ["https://", "s.click.aliexpress.", "com/e/_c3dj8w7g"].join("");
+
+  // Suivi : on garde sur ce téléphone les boutiques visitées
+  const ORDER_PAGES = {
+    shopAmazon: ["Amazon", "https://www.amazon.com/gp/css/order-history"],
+    shopTemu: ["Temu", "https://www.temu.com/bgt_orders.html"],
+    shopJumia: ["Jumia", "https://www.jumia.com.ng/customer/order/index/"],
+    shopAli: ["AliExpress", "https://www.aliexpress.com/p/order/index.html"]
+  };
+
+  function getVisits() {
+    try {
+      const list = JSON.parse(localStorage.getItem('visits') || '[]');
+      return list.filter(v => ORDER_PAGES[v.id]);
+    } catch (e) { return []; }
+  }
+
+  Object.keys(ORDER_PAGES).forEach(id => {
+    document.getElementById(id).addEventListener('click', () => {
+      const list = getVisits().filter(v => v.id !== id);
+      list.unshift({ id: id, date: new Date().toLocaleDateString('en-US') });
+      try { localStorage.setItem('visits', JSON.stringify(list)); } catch (e) {}
+    });
+  });
+
+  function openOrders() {
+    const box = document.getElementById('ordersList');
+    const list = getVisits();
+    box.innerText = list.length ? "Tap a store to see your orders:" : "No store visited yet.";
+    list.forEach(v => {
+      const a = document.createElement('a');
+      a.href = ORDER_PAGES[v.id][1];
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.style.cssText = 'display:block; padding:10px 0; color:var(--accent); font-weight:bold;';
+      a.innerText = "📦 " + ORDER_PAGES[v.id][0] + " (visited " + v.date + ") ↗";
+      box.appendChild(a);
+    });
+    if (list.length === 1) window.open(ORDER_PAGES[list[0].id][1], '_blank', 'noopener');
+  }
+
+  let lastVerdict = "";
+  let lastTestedUrl = "";
+
+  async function analyzeLink() {
+    const rawUrl = document.getElementById('urlInput').value.trim();
+    const resultBox = document.getElementById('resultBox');
+    const scanBtn = document.getElementById('scanBtn');
+
+    if (!rawUrl) {
+      alert("Please paste a link to analyze.");
+      return;
+    }
+
+    lastTestedUrl = rawUrl;
+    scanBtn.disabled = true;
+    scanBtn.innerText = "🤖 AI is analyzing the site...";
+    resultBox.style.display = 'none';
+
+    try {
+      const response = await fetch('/api/scan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: rawUrl })
+      });
+
+      let data;
+      try {
+        data = await response.json();
+      } catch (e) {
+        alert("The server took too long or had a temporary error. Please try again in a few seconds.");
+        return;
+      }
+
+      if (!response.ok) {
+        alert(data.error || "Error analyzing link.");
+        return;
+      }
+
+      const scoreTitle = document.getElementById('scoreTitle');
+      const scoreBadge = document.getElementById('scoreBadge');
+      const shareBtn = document.getElementById('shareBtn');
+
+      if (data.risk_level === 'DANGER') {
+        resultBox.style.borderLeftColor = 'var(--danger)';
+        scoreTitle.style.color = 'var(--danger)';
+        scoreTitle.innerText = "🛑 DANGER: Scam Detected";
+        shareBtn.innerText = "🚨 Warn Friends & Invite to Abona-Detected";
+      } else if (data.risk_level === 'CAUTION') {
+        resultBox.style.borderLeftColor = 'var(--warning)';
+        scoreTitle.style.color = 'var(--warning)';
+        scoreTitle.innerText = "⚠️ CAUTION: Suspicious Site";
+        shareBtn.innerText = "⚠️ Share Warning & Invite Friends";
+      } else {
+        resultBox.style.borderLeftColor = 'var(--success)';
+        scoreTitle.style.color = 'var(--success)';
+        scoreTitle.innerText = "✅ Likely Safe Website";
+        shareBtn.innerText = "📲 Share Result & Invite Friends";
+      }
+
+      scoreBadge.innerText = `Trust: ${data.trust_score}/100`;
+      document.getElementById('siteType').innerText = data.site_type;
+      document.getElementById('siteDate').innerText = data.creation_date;
+      document.getElementById('siteTerms').innerText = data.terms_and_delivery;
+      document.getElementById('adviceBox').innerText = "💡 Advice: " + data.final_advice;
+
+      const reasonsList = document.getElementById('reasonsList');
+      reasonsList.innerHTML = '';
+      (data.detailed_analysis || []).forEach(point => {
+        const li = document.createElement('li');
+        li.innerText = point;
+        reasonsList.appendChild(li);
+      });
+
+      lastVerdict = `${scoreTitle.innerText} (${data.site_type})`;
+      resultBox.style.display = 'block';
+
+    } catch (err) {
+      alert("Connection error. Check your internet and try again.");
+    } finally {
+      scanBtn.disabled = false;
+      scanBtn.innerText = "🤖 Analyze Website with AI";
+    }
+  }
+
+  function shareWhatsApp() {
+    const appUrl = window.location.href;
+    const text = "🛡️ AI Scan of *" + lastTestedUrl + "* on Abona-Detected:\n" + lastVerdict + "\n\nCheck links before buying here 👉 " + appUrl;
+    window.open("https://wa.me/?text=" + encodeURIComponent(text), '_blank');
+  }
+</script>
+
+</body>
+</html>
 
