@@ -1,10 +1,26 @@
 const TRUSTED_DOMAINS = new Set([
+  // Géants internationaux
   'amazon.com', 'amazon.fr', 'amazon.co.uk', 'amazon.de',
   'google.com', 'youtube.com', 'facebook.com', 'instagram.com',
   'apple.com', 'microsoft.com', 'paypal.com', 'ebay.com',
   'aliexpress.com', 'cdiscount.com', 'fnac.com', 'leboncoin.fr',
   'booking.com', 'airbnb.com', 'netflix.com', 'spotify.com',
-  'shopify.com', 'walmart.com', 'jumia.com.ng', 'konga.com'
+  'shopify.com', 'walmart.com',
+
+  // E-commerce & Services Nigeria / Afrique
+  'jumia.com.ng', 'konga.com', 'jiji.ng', 'slot.ng',
+
+  // Banques & Fintechs Nigeria
+  'opayweb.com', 'palmpay.com', 'moniepoint.com', 'kuda.com',
+  'flutterwave.com', 'paystack.com', 'gtbank.com', 'gtcoplc.com',
+  'accessbankplc.com', 'zenithbank.com', 'ubagroup.com',
+  'firstbanknigeria.com', 'stanbicibtcbank.com', 'fcmb.com',
+  'sterling.ng', 'wemabank.com', 'fidelitybank.ng', 'unionbankng.com',
+  'polarisbanklimited.com', 'ecobank.com', 'alat.ng', 'interswitchgroup.com',
+
+  // Télécoms & Institutions Nigeria
+  'mtn.ng', 'airtel.com.ng', 'gloworld.com', '9mobile.com.ng',
+  'cbn.gov.ng', 'nimc.gov.ng', 'nibss-plc.com.ng'
 ]);
 
 export default async function handler(req, res) {
@@ -37,38 +53,44 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Invalid URL format' });
   }
 
+  // 1. VÉRIFICATION PAR LISTE BLANCHE
   if (TRUSTED_DOMAINS.has(domain)) {
     return res.status(200).json({
       risk_level: "SAFE",
       trust_score: 99,
-      site_type: "Verified Major Platform / Brand",
-      creation_date: "Established global domain (Verified)",
-      terms_and_delivery: "Official legal, refund, and delivery policies verified on trusted domain.",
+      site_type: "Verified Official Platform / Financial Institution",
+      creation_date: "Established & verified official domain",
+      terms_and_delivery: "Official security, legal, and service policies verified on trusted domain.",
       detailed_analysis: [
-        `${domain} is a globally recognized and verified official domain.`,
-        "Always double-check the exact spelling in the address bar to avoid lookalike sites."
+        `${domain} is a verified official domain.`,
+        "Always double-check the exact spelling in the address bar before entering passwords, PINs, or OTPs."
       ],
       final_advice: "This is an official website, you can browse safely."
     });
   }
 
-  const suspiciousBrandPattern = /(amaz[0o]n|paypa[1l]|g[0o]{2}gle|app[1l]e|micr[0o]s[0o]ft|netf[1l]ix).*(security|update|login|verify|account|support|billing)/i;
+  // 2. DÉTECTION D'IMITATION DE MARQUE OU DE BANQUE (PHISHING / TYPOSQUATTING)
+  const brandKeywords = "(amaz[0o]n|paypa[1l]|g[0o]{2}gle|app[1l]e|micr[0o]s[0o]ft|netf[1l]ix|[0o]pay|pa[1l]mpay|m[0o]niep[0o]int|kuda|gtbank|gtco|accessbank|zenith|uba|firstbank|fcmb|sterling|wema|fidelity|ecobank|f[1l]utterwave|paystack|mtn|airte[1l]|g[1l]o|nibss|nimc)";
+  const lureKeywords = "(security|update|login|verify|account|support|billing|bvn|nin|otp|kyc|promo|bonus|grant|loan|claim|reward|win|helpdesk|unlock|alert)";
+  const suspiciousBrandPattern = new RegExp(`${brandKeywords}.*${lureKeywords}|${lureKeywords}.*${brandKeywords}`, 'i');
+
   if (suspiciousBrandPattern.test(domain) && !TRUSTED_DOMAINS.has(domain)) {
     return res.status(200).json({
       risk_level: "DANGER",
       trust_score: 5,
-      site_type: "Phishing / Brand Impersonation (Typosquatting)",
+      site_type: "Phishing / Banking & Brand Impersonation",
       creation_date: "Suspicious lookalike domain",
-      terms_and_delivery: "Blocked due to high phishing risk.",
+      terms_and_delivery: "Blocked due to high phishing and credential theft risk.",
       detailed_analysis: [
-        `The domain '${domain}' imitates a well-known brand name.`,
-        "Official companies do not use hyphenated security or login domains like this.",
-        "High probability of credential theft or financial scam."
+        `The domain '${domain}' imitates a known brand or financial institution.`,
+        "Legitimate banks and apps never ask for BVN, NIN, PIN, or OTP via hyphenated promo/security links.",
+        "High probability of financial fraud or account takeover."
       ],
-      final_advice: "Do NOT open this link or enter any personal information."
+      final_advice: "Do NOT open this link or enter any PIN, BVN, OTP, or password."
     });
   }
 
+  // 3. VÉRIFICATION DE L'ÂGE DU DOMAINE VIA RDAP DIRECT
   let domainAgeInfo = "Creation date hidden or local registry not public.";
   try {
     const rdapController = new AbortController();
@@ -76,7 +98,7 @@ export default async function handler(req, res) {
 
     const encodedDomain = encodeURIComponent(domain);
     const rdapUrl = domain.endsWith('.com') || domain.endsWith('.net')
-      ? ["https://", "rdap.", "verisign.", "com/com/v1/domain/", encodedDomain].join("")
+      ? ["https://", "rdap.", "verisign.com", "/com/v1/domain/", encodedDomain].join("")
       : ["https://", "rdap.", "org/domain/", encodedDomain].join("");
 
     const rdapRes = await fetch(rdapUrl, {
@@ -98,6 +120,7 @@ export default async function handler(req, res) {
     }
   } catch (e) {}
 
+  // 4. RÉCUPÉRATION DU CONTENU DU SITE + DÉTECTION ANTI-BOT / HORS LIGNE
   let siteContent = "";
   let siteReachable = false;
   let blockedByBotProtection = false;
@@ -170,6 +193,7 @@ export default async function handler(req, res) {
     });
   }
 
+  // 5. ANALYSE PAR GEMINI 3
   const apiKey = (process.env.GEMINI_API_KEY || "").trim();
   if (!apiKey) {
     return res.status(500).json({ error: 'Missing GEMINI_API_KEY on Vercel.' });
@@ -182,12 +206,13 @@ export default async function handler(req, res) {
 - Extracted Page Content: "${siteContent}"
 
 Rules:
-- If the domain is several years old, do NOT mark it as a phishing site unless the page clearly impersonates another well-known brand.
+- If the domain is several years old, do NOT mark it as a phishing site unless the page clearly impersonates another well-known brand or bank.
+- Be extra vigilant against fake investment/Ponzi platforms, fake grant/loan portals, or pages asking for BVN, NIN, OTP, or bank PINs.
 - Respond ONLY in valid JSON in English using these exact keys:
 {
   "risk_level": "SAFE or CAUTION or DANGER",
   "trust_score": 0,
-  "site_type": "Specify clearly if it is an Online Store, Corporate Site, Blog, Phishing Site, etc.",
+  "site_type": "Specify clearly if it is an Online Store, Corporate Site, Blog, Phishing Site, Ponzi/Investment Scam, etc.",
   "creation_date": "Summary of domain creation date and age",
   "terms_and_delivery": "Presence or absence of Terms & Conditions, legal info, refund policy, and shipping timeline",
   "detailed_analysis": ["Point 1", "Point 2", "Point 3"],
@@ -198,8 +223,8 @@ Rules:
     const geminiEndpoint = [
       "https://",
       "generativelanguage.",
-      "googleapis.",
-      "com/v1beta/models/",
+      "googleapis.com",
+      "/v1beta/models/",
       "gemini-3.5-flash-lite:generateContent?key=",
       encodeURIComponent(apiKey)
     ].join("");
@@ -217,15 +242,3 @@ Rules:
 
     if (!geminiRes.ok) {
       const apiError = geminiData.error ? geminiData.error.message : "Gemini API error";
-      return res.status(500).json({ error: `API Error: ${apiError}` });
-    }
-
-    const rawText = geminiData.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-    const cleanJson = rawText.replace(/```json|```/gi, '').trim();
-    const parsedResult = JSON.parse(cleanJson);
-
-    return res.status(200).json(parsedResult);
-  } catch (err) {
-    return res.status(500).json({ error: `Server Error: ${err.message}` });
-  }
-}
