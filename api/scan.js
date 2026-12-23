@@ -37,7 +37,6 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Invalid URL format' });
   }
 
-  // 1. VÉRIFICATION PAR LISTE BLANCHE
   if (TRUSTED_DOMAINS.has(domain)) {
     return res.status(200).json({
       risk_level: "SAFE",
@@ -53,7 +52,6 @@ export default async function handler(req, res) {
     });
   }
 
-  // 2. DÉTECTION D'IMITATION DE MARQUE (TYPOSQUATTING)
   const suspiciousBrandPattern = /(amaz[0o]n|paypa[1l]|g[0o]{2}gle|app[1l]e|micr[0o]s[0o]ft|netf[1l]ix).*(security|update|login|verify|account|support|billing)/i;
   if (suspiciousBrandPattern.test(domain) && !TRUSTED_DOMAINS.has(domain)) {
     return res.status(200).json({
@@ -71,7 +69,6 @@ export default async function handler(req, res) {
     });
   }
 
-  // 3. VÉRIFICATION DE L'ÂGE DU DOMAINE VIA RDAP DIRECT
   let domainAgeInfo = "Creation date hidden or local registry not public.";
   try {
     const rdapController = new AbortController();
@@ -79,7 +76,7 @@ export default async function handler(req, res) {
 
     const encodedDomain = encodeURIComponent(domain);
     const rdapUrl = domain.endsWith('.com') || domain.endsWith('.net')
-      ? ["https://", "rdap.", "https://verisign.com", encodedDomain].join("")
+      ? ["https://", "rdap.", "verisign.", "com/com/v1/domain/", encodedDomain].join("")
       : ["https://", "rdap.", "org/domain/", encodedDomain].join("");
 
     const rdapRes = await fetch(rdapUrl, {
@@ -101,7 +98,6 @@ export default async function handler(req, res) {
     }
   } catch (e) {}
 
-  // 4. RÉCUPÉRATION DU CONTENU DU SITE + DÉTECTION ANTI-BOT / HORS LIGNE
   let siteContent = "";
   let siteReachable = false;
   let blockedByBotProtection = false;
@@ -141,7 +137,6 @@ export default async function handler(req, res) {
     networkError = true;
   }
 
-  // Si le domaine n'existe pas ou ne répond pas du tout
   if (networkError) {
     return res.status(200).json({
       risk_level: "DANGER",
@@ -158,7 +153,6 @@ export default async function handler(req, res) {
     });
   }
 
-  // Si le site existe mais bloque le scanner avec un CAPTCHA / Cloudflare
   if (!siteReachable || blockedByBotProtection) {
     return res.status(200).json({
       risk_level: "CAUTION",
@@ -176,7 +170,6 @@ export default async function handler(req, res) {
     });
   }
 
-  // 5. ANALYSE PAR GEMINI 3
   const apiKey = (process.env.GEMINI_API_KEY || "").trim();
   if (!apiKey) {
     return res.status(500).json({ error: 'Missing GEMINI_API_KEY on Vercel.' });
@@ -205,8 +198,8 @@ Rules:
     const geminiEndpoint = [
       "https://",
       "generativelanguage.",
-      "googleapis.com",
-      "/v1beta/models/",
+      "googleapis.",
+      "com/v1beta/models/",
       "gemini-3.5-flash-lite:generateContent?key=",
       encodeURIComponent(apiKey)
     ].join("");
