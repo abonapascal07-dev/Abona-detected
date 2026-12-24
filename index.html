@@ -42,19 +42,32 @@
     .shop-card span { font-size:.72rem; font-weight:600; line-height:1.3; margin-top:4px; }
     .amazon { background:#ffe3a8; } .temu { background:#ffd0b0; } .jumia { background:#fff1a6; } .aliexpress { background:#ffcaca; }
     footer { text-align:center; margin:24px 0 8px; font-size:.8rem; color:var(--muted); }
+
+    /* Style professionnel */
+    :root { --ink:#0b1f33; --blue:#0b2a4a; --accent:#1256a0; --bg:#f4f6f8; --lime:#1f6feb; --muted:#52606d; }
+    header { border-radius:14px 14px 0 0; padding:26px 20px 8px; }
+    header h1, .affiliate-section h2 { font-family:Figtree, system-ui, sans-serif; letter-spacing:-.01em; }
+    header h1 { font-size:1.6rem; }
+    header + .scanner-box { border-radius:0 0 14px 14px; padding:14px 20px 20px; }
+    header + .scanner-box .btn-main { color:#fff; }
+    .scanner-box, .affiliate-section { border:1px solid #dde3ea; border-radius:14px; }
+    .btn-main, input[type="text"], textarea, .shop-card, .result-box { border-radius:8px !important; }
+    .btn-main { font-weight:600; text-align:center; }
+    .amazon, .temu, .jumia, .aliexpress { background:#fff; border:1px solid #cfd8e3; }
+    .shop-card { min-height:80px; }
   </style>
 </head>
 <body>
 
 <div class="container">
   <header>
-    <h1>🛡️ Abona-Detected AI</h1>
-    <p>Free scam checker: our AI analyzes websites and warns you about online scams.</p>
+    <h1>Abona-Detected</h1>
+    <p>Check websites and messages for signs of fraud before you pay.</p>
   </header>
 
   <div class="scanner-box">
     <input type="text" id="urlInput" placeholder="Paste suspicious link here (e.g. https://...)" />
-    <button id="scanBtn" class="btn-main" onclick="analyzeLink()">🤖 Analyze Website with AI</button>
+    <button id="scanBtn" class="btn-main" onclick="analyzeLink()">Analyze website</button>
 
     <div id="resultBox" class="result-box">
       <div class="score-header">
@@ -85,12 +98,12 @@
   </div>
 
   <div class="scanner-box">
-    <button class="btn-main" onclick="openOrders()">📦 My Orders</button>
+    <button class="btn-main" onclick="openOrders()">My orders</button>
     <div id="ordersList" style="margin-top:10px; font-size:0.85rem;"></div>
   </div>
 
   <div class="affiliate-section" style="margin-bottom:16px;">
-    <h2>💬 Check a suspicious message</h2>
+    <h2>Check a suspicious message</h2>
     <p>Free. Remove your PIN, OTP, BVN and passwords before pasting.</p>
     <textarea id="msgInput" rows="4" maxlength="2000" placeholder="Paste the SMS or WhatsApp message here" style="width:100%; padding:14px; border:2px solid #c9d0e8; border-radius:14px; font-size:1rem; margin-bottom:10px;"></textarea>
     <button id="msgBtn" class="btn-main" onclick="checkMessage()">Check this message</button>
@@ -98,7 +111,7 @@
   </div>
 
   <div class="affiliate-section">
-    <h2>✅ Verified Official Stores</h2>
+    <h2>Official stores</h2>
     <p>Avoid fake cloned websites! Shop safely directly on official trusted platforms:</p>
 
     <div class="grid-shops">
@@ -125,6 +138,13 @@
     </p>
   </div>
 
+
+  <div class="affiliate-section" style="margin-top:16px; text-align:center;">
+    <h2>Contact support</h2>
+    <p>Question or problem? Write to us. Never send your PIN, OTP or password.</p>
+    <a class="btn-main" style="display:block; text-decoration:none;" href="mailto:abonapascal07@gmail.com?subject=Abona-Detected%20Support">Email support</a>
+    <p style="margin-bottom:0;">abonapascal07@gmail.com</p>
+  </div>
 
   <footer>
     © 2026 Abona-Detected AI — Anti-Scam Protection
@@ -205,7 +225,7 @@
 
     lastTestedUrl = rawUrl;
     scanBtn.disabled = true;
-    scanBtn.innerText = "🤖 AI is analyzing the site...";
+    scanBtn.innerText = "Analyzing…";
     resultBox.style.display = 'none';
 
     try {
@@ -270,7 +290,7 @@
       alert("Connection error. Check your internet and try again.");
     } finally {
       scanBtn.disabled = false;
-      scanBtn.innerText = "🤖 Analyze Website with AI";
+      scanBtn.innerText = "Analyze website";
     }
   }
 
