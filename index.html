@@ -47,18 +47,6 @@
 <body>
 
 <div class="container">
-  <div id="gate">
-    <header style="border-radius:28px; padding:36px 22px; margin-bottom:16px;">
-      <h1>🛡️ Abona-Detected AI</h1>
-      <p>Sign in to check suspicious websites for free.</p>
-    </header>
-    <div class="scanner-box">
-      <button class="btn-main" onclick="googleLogin()">Continue with Google</button>
-      <p id="authMsg" style="margin-top:8px; font-size:.85rem;"></p>
-    </div>
-  </div>
-
-  <div id="app" style="display:none;">
   <header>
     <h1>🛡️ Abona-Detected AI</h1>
     <p>Free scam checker: our AI analyzes websites and warns you about online scams.</p>
@@ -129,10 +117,28 @@
     </p>
   </div>
 
-  <div style="text-align:center; margin-top:16px; font-size:.85rem;">
-    <p id="userEmail" style="margin-bottom:8px;"></p>
-    <button class="btn-main" onclick="logout()">Sign out</button>
-  </div>
+
+  <div class="affiliate-section" style="margin-top:16px;">
+    <button class="btn-main" onclick="document.getElementById('vForm').style.display='block'">🏪 Verify your store</button>
+    <div id="vForm" style="display:none; margin-top:14px;">
+      <p><b>Is your store registered with your government?</b></p>
+      <div style="display:flex; gap:10px; margin-bottom:12px;">
+        <button class="btn-main" onclick="choose(true)">Yes</button>
+        <button class="btn-main" onclick="choose(false)">No</button>
+      </div>
+      <div id="vFields" style="display:none;">
+        <input type="text" id="vName" placeholder="Store name" style="border-color:#c9d0e8;">
+        <input type="text" id="vUrl" placeholder="Website or social page" style="border-color:#c9d0e8;">
+        <input type="text" id="vPhone" placeholder="Phone or WhatsApp" style="border-color:#c9d0e8;">
+        <div id="vReg">
+          <input type="text" id="vCountry" list="countries" placeholder="Choose your country" style="border-color:#c9d0e8;">
+          <datalist id="countries"><option value="Nigeria"><option value="Chad"><option value="Cameroon"><option value="Niger"><option value="Benin"><option value="Ghana"><option value="Côte d’Ivoire"><option value="Senegal"><option value="France"></datalist>
+          <p>Attach your business registration document to the email (PDF or photo).</p>
+        </div>
+        <button class="btn-main" onclick="requestVerify()">Send request by email</button>
+      </div>
+    </div>
+    <p id="verifiedList"></p>
   </div>
 
   <footer>
@@ -183,6 +189,32 @@
       box.appendChild(a);
     });
     if (list.length === 1) window.open(ORDER_PAGES[list[0].id][1], '_blank', 'noopener');
+  }
+
+  let isRegistered = false;
+  function choose(yes) {
+    isRegistered = yes;
+    document.getElementById('vFields').style.display = 'block';
+    document.getElementById('vReg').style.display = yes ? 'block' : 'none';
+  }
+
+  // Boutiques que TU as vérifiées : ["Nom", "https://site.com", "Registered business" ou "Seller"]
+  const VERIFIED_STORES = [];
+  VERIFIED_STORES.forEach(([name, url, type]) => {
+    const a = document.createElement('a');
+    a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    a.style.cssText = 'display:block; padding:8px 0; color:var(--accent); font-weight:700;';
+    a.innerText = (type === "Seller" ? "👤 " : "✅ ") + name + " — " + type;
+    document.getElementById('verifiedList').appendChild(a);
+  });
+
+  function requestVerify() {
+    const v = id => document.getElementById(id).value.trim();
+    if (!v('vName') || !v('vUrl') || !v('vPhone') || (isRegistered && !v('vCountry'))) { alert("Please fill in all fields."); return; }
+    const body = "Type: " + (isRegistered ? "Registered business" : "Seller (not registered)") +
+      "\nStore: " + v('vName') + "\nWebsite: " + v('vUrl') + "\nPhone: " + v('vPhone') +
+      (isRegistered ? "\nCountry: " + v('vCountry') + "\n\n(Attach your registration document here)" : "");
+    location.href = "mailto:abonapascal07@gmail.com?subject=" + encodeURIComponent("Store verification request") + "&body=" + encodeURIComponent(body);
   }
 
   let lastVerdict = "";
@@ -274,29 +306,6 @@
     const text = "🛡️ AI Scan of *" + lastTestedUrl + "* on Abona-Detected:\n" + lastVerdict + "\n\nCheck links before buying here 👉 " + appUrl;
     window.open("https://wa.me/?text=" + encodeURIComponent(text), '_blank');
   }
-</script>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script>
-  const sb = window.supabase.createClient(
-    "https://swcusqvulivynxhjbsby.supabase.co",
-    "sb_publishable_3lIegYM8SQM5ggYPN4opKg_udwLPmSI"
-  );
-  const el = id => document.getElementById(id);
-  const msg = t => { el('authMsg').innerText = t; };
-
-  sb.auth.onAuthStateChange((event, session) => {
-    el('gate').style.display = session ? 'none' : 'block';
-    el('app').style.display = session ? 'block' : 'none';
-    el('userEmail').innerText = session ? "Signed in as " + session.user.email : "";
-  });
-
-  async function googleLogin() {
-    const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin } });
-    if (error) msg(error.message);
-  }
-
-  async function logout() { await sb.auth.signOut(); msg(""); }
 </script>
 
 </body>
