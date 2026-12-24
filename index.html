@@ -89,6 +89,14 @@
     <div id="ordersList" style="margin-top:10px; font-size:0.85rem;"></div>
   </div>
 
+  <div class="affiliate-section" style="margin-bottom:16px;">
+    <h2>💬 Check a suspicious message</h2>
+    <p>Free. Remove your PIN, OTP, BVN and passwords before pasting.</p>
+    <textarea id="msgInput" rows="4" maxlength="2000" placeholder="Paste the SMS or WhatsApp message here" style="width:100%; padding:14px; border:2px solid #c9d0e8; border-radius:14px; font-size:1rem; margin-bottom:10px;"></textarea>
+    <button id="msgBtn" class="btn-main" onclick="checkMessage()">Check this message</button>
+    <p id="msgResult" style="white-space:pre-wrap; color:var(--ink);"></p>
+  </div>
+
   <div class="affiliate-section">
     <h2>✅ Verified Official Stores</h2>
     <p>Avoid fake cloned websites! Shop safely directly on official trusted platforms:</p>
@@ -166,6 +174,20 @@
       box.appendChild(a);
     });
     if (list.length === 1) window.open(ORDER_PAGES[list[0].id][1], '_blank', 'noopener');
+  }
+
+  async function checkMessage() {
+    const out = document.getElementById('msgResult');
+    const btn = document.getElementById('msgBtn');
+    btn.disabled = true;
+    out.innerText = "Checking...";
+    try {
+      const r = await fetch('/api/message', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: document.getElementById('msgInput').value }) });
+      const d = await r.json();
+      out.innerText = r.ok ? d.answer + "\n\nAI estimate, not a guarantee." : d.error;
+    } catch (e) { out.innerText = "Could not check now. Try again."; }
+    btn.disabled = false;
   }
 
   let lastVerdict = "";
