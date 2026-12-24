@@ -133,9 +133,13 @@
         <div id="vReg">
           <input type="text" id="vCountry" list="countries" placeholder="Choose your country" style="border-color:#c9d0e8;">
           <datalist id="countries"><option value="Nigeria"><option value="Chad"><option value="Cameroon"><option value="Niger"><option value="Benin"><option value="Ghana"><option value="Côte d’Ivoire"><option value="Senegal"><option value="France"></datalist>
+          <input type="text" id="vVat" placeholder="EU only: VAT number (FR12345678901)" style="border-color:#c9d0e8;">
+          <button class="btn-main" onclick="checkVat()">Check EU VAT number</button>
+          <p id="vatResult"></p>
           <p>Attach your business registration document to the email (PDF or photo).</p>
         </div>
         <button class="btn-main" onclick="requestVerify()">Send request by email</button>
+        <p>We aim to reply within 24 hours.</p>
       </div>
     </div>
     <p id="verifiedList"></p>
@@ -208,12 +212,24 @@
     document.getElementById('verifiedList').appendChild(a);
   });
 
+  async function checkVat() {
+    const out = document.getElementById('vatResult');
+    out.innerText = "Checking...";
+    try {
+      const r = await fetch('/api/vat', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ vat: document.getElementById('vVat').value }) });
+      const d = await r.json();
+      if (!r.ok) { out.innerText = d.error; return; }
+      out.innerText = d.valid ? "VAT number is valid " + d.name + ". Ownership is still checked by hand." : "VAT number not found.";
+    } catch (e) { out.innerText = "Could not check now. Try again later."; }
+  }
+
   function requestVerify() {
     const v = id => document.getElementById(id).value.trim();
     if (!v('vName') || !v('vUrl') || !v('vPhone') || (isRegistered && !v('vCountry'))) { alert("Please fill in all fields."); return; }
     const body = "Type: " + (isRegistered ? "Registered business" : "Seller (not registered)") +
       "\nStore: " + v('vName') + "\nWebsite: " + v('vUrl') + "\nPhone: " + v('vPhone') +
-      (isRegistered ? "\nCountry: " + v('vCountry') + "\n\n(Attach your registration document here)" : "");
+      (isRegistered ? "\nCountry: " + v('vCountry') + "\nVAT: " + v('vVat') + "\n\n(Attach your registration document here)" : "");
     location.href = "mailto:abonapascal07@gmail.com?subject=" + encodeURIComponent("Store verification request") + "&body=" + encodeURIComponent(body);
   }
 
