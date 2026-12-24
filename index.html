@@ -89,6 +89,17 @@
     <div id="ordersList" style="margin-top:10px; font-size:0.85rem;"></div>
   </div>
 
+  <div class="scanner-box">
+    <div id="loginForm">
+      <button class="btn-main" id="googleBtn" onclick="googleLogin()" >Continue with Google</button>
+    </div>
+    <div id="userBox" style="display:none;">
+      <p id="userEmail" style="margin-bottom:10px;"></p>
+      <button class="btn-main" onclick="logout()">Sign out</button>
+    </div>
+    <p id="authMsg" style="margin-top:8px; font-size:.85rem;"></p>
+  </div>
+
   <div class="affiliate-section">
     <h2>✅ Verified Official Stores</h2>
     <p>Avoid fake cloned websites! Shop safely directly on official trusted platforms:</p>
@@ -258,6 +269,28 @@
   }
 </script>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+  const sb = window.supabase.createClient(
+    "https://swcusqvulivynxhjbsby.supabase.co",
+    "sb_publishable_3lIegYM8SQM5ggYPN4opKg_udwLPmSI"
+  );
+  const el = id => document.getElementById(id);
+  const msg = t => { el('authMsg').innerText = t; };
+
+  sb.auth.onAuthStateChange((event, session) => {
+    el('loginForm').style.display = session ? 'none' : 'block';
+    el('userBox').style.display = session ? 'block' : 'none';
+    el('userEmail').innerText = session ? "Signed in as " + session.user.email : "";
+  });
+
+  async function googleLogin() {
+    const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin } });
+    if (error) msg(error.message);
+  }
+
+  async function logout() { await sb.auth.signOut(); msg(""); }
+</script>
+
 </body>
 </html>
-
