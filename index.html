@@ -47,6 +47,18 @@
 <body>
 
 <div class="container">
+  <div id="gate">
+    <header style="border-radius:28px; padding:36px 22px; margin-bottom:16px;">
+      <h1>🛡️ Abona-Detected AI</h1>
+      <p>Sign in to check suspicious websites for free.</p>
+    </header>
+    <div class="scanner-box">
+      <button class="btn-main" onclick="googleLogin()">Continue with Google</button>
+      <p id="authMsg" style="margin-top:8px; font-size:.85rem;"></p>
+    </div>
+  </div>
+
+  <div id="app" style="display:none;">
   <header>
     <h1>🛡️ Abona-Detected AI</h1>
     <p>Free scam checker: our AI analyzes websites and warns you about online scams.</p>
@@ -89,17 +101,6 @@
     <div id="ordersList" style="margin-top:10px; font-size:0.85rem;"></div>
   </div>
 
-  <div class="scanner-box">
-    <div id="loginForm">
-      <button class="btn-main" id="googleBtn" onclick="googleLogin()" >Continue with Google</button>
-    </div>
-    <div id="userBox" style="display:none;">
-      <p id="userEmail" style="margin-bottom:10px;"></p>
-      <button class="btn-main" onclick="logout()">Sign out</button>
-    </div>
-    <p id="authMsg" style="margin-top:8px; font-size:.85rem;"></p>
-  </div>
-
   <div class="affiliate-section">
     <h2>✅ Verified Official Stores</h2>
     <p>Avoid fake cloned websites! Shop safely directly on official trusted platforms:</p>
@@ -126,6 +127,12 @@
     <p style="font-size: 0.75rem; margin-top: 12px; margin-bottom: 0; text-align: center;">
       Disclosure: As an affiliate partner, we may earn a small commission from qualifying purchases at no extra cost to you. As an Amazon Associate I earn from qualifying purchases.
     </p>
+  </div>
+
+  <div style="text-align:center; margin-top:16px; font-size:.85rem;">
+    <p id="userEmail" style="margin-bottom:8px;"></p>
+    <button class="btn-main" onclick="logout()">Sign out</button>
+  </div>
   </div>
 
   <footer>
@@ -279,8 +286,8 @@
   const msg = t => { el('authMsg').innerText = t; };
 
   sb.auth.onAuthStateChange((event, session) => {
-    el('loginForm').style.display = session ? 'none' : 'block';
-    el('userBox').style.display = session ? 'block' : 'none';
+    el('gate').style.display = session ? 'none' : 'block';
+    el('app').style.display = session ? 'block' : 'none';
     el('userEmail').innerText = session ? "Signed in as " + session.user.email : "";
   });
 
